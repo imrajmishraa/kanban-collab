@@ -11,12 +11,6 @@ interface AvatarProps {
   ring?: boolean;
 }
 
-interface AvatarProps {
-  member: BoardMember;
-  size?: number;
-  ring?: boolean;
-}
-
 export function Avatar({ member, size = 24, ring = true }: AvatarProps) {
   const [imageFailed, setImageFailed] = useState(false);
 
@@ -53,7 +47,7 @@ export function Avatar({ member, size = 24, ring = true }: AvatarProps) {
     return (
       <span
         title={label}
-        className={`${shared} border border-(--hairline-strong) transition-transform duration-200 hover:scale-[1.04]`}
+        className={`${shared} border border-(--hairline-strong) transition-transform duration-200 hover:scale-[1.04] motion-reduce:transition-none`}
         style={style}
       >
         <img
