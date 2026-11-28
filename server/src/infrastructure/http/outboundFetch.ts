@@ -1,5 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
+import { breakerFor, type CircuitBreaker } from "./circuitBreaker";
+
 /**
  * The one way this server calls out.
  *
@@ -25,6 +27,31 @@ export interface OutboundPolicy {
   backoffMs?: number;
   /** The caller's cancellation — a request's signal, a shutdown, a test. */
   signal?: AbortSignal;
+  /**
+   * The breaker to consult, or `false` to call out without one. Defaults to the
+   * breaker for this URL's origin, so two providers fail independently.
+   */
+  breaker?: CircuitBreaker | false;
+}
+
+/** Thrown instead of calling out while a dependency's circuit is open. */
+export class CircuitOpenError extends Error {
+  /** The dependency whose circuit is open. */
+  readonly origin: string;
+
+  constructor(origin: string) {
+    super(`Circuit open for ${origin} — not calling out.`);
+    this.name = "CircuitOpenError";
+    this.origin = origin;
+  }
+}
+
+function originOf(url: string | URL): string {
+  try {
+    return new URL(String(url)).origin;
+  } catch {
+    return String(url);
+  }
 }
 
 const DEFAULTS = {
@@ -56,8 +83,15 @@ export async function outboundFetch(
      fetch-native shape, `policy.signal` is this helper's — and both mean "stop". */
   const { signal: initSignal, ...rest } = init;
   const callerSignal = policy.signal ?? initSignal;
+  const origin = originOf(url);
+  const breaker =
+    policy.breaker === false ? null : (policy.breaker ?? breakerFor(origin));
 
   let lastError: unknown;
+
+  /* An open circuit is the answer, not a reason to try: the dependency was down
+     a moment ago, and asking again is what turns an outage into a queue. */
+  if (breaker && !breaker.allow()) throw new CircuitOpenError(origin);
 
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     if (callerSignal?.aborted)
@@ -72,13 +106,22 @@ export async function outboundFetch(
     try {
       const response = await fetch(url, { ...rest, signal: attemptSignal });
 
-      if (!isRetryableStatus(response.status) || attempt === retries) {
+      if (!isRetryableStatus(response.status)) {
+        breaker?.recordSuccess();
+        return response;
+      }
+
+      if (attempt === retries) {
+        breaker?.recordFailure();
         return response;
       }
     } catch (error) {
       lastError = error;
       if (callerSignal?.aborted) throw error;
-      if (attempt === retries) break;
+      if (attempt === retries) {
+        breaker?.recordFailure();
+        break;
+      }
     }
 
     /* Exponential, with jitter so a fleet retrying one outage does not arrive
