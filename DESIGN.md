@@ -377,6 +377,8 @@ Four values generate the rest of this document. When a case is not covered below
 
 **Depth is a hairline.** No shadows on cards, panels, popovers or menus. Separation comes from a one-pixel warm edge (`--hairline`) and, at most, one step of lightness. A shadow on a black page reads as grime, and a stack of soft shadows reads as a mockup rather than an application.
 
+The toast and the tooltip are the two named exceptions: their `clip-path` shapes carry a shadow so the cut edge reads. Nothing else is.
+
 **Small type, tight tracking.** Interface text runs 12.5–14px at 400–500 weight, headings 19–26px at 600–700 with negative tracking. Numbers, keycaps and micro-labels use the mono face at 9–10px, uppercase, widely tracked. This is a deliberate density choice: it fits a column of cards and a rail of boards on one screen without scrolling, which is the whole point of a board view.
 
 ## Colour
@@ -652,14 +654,6 @@ the kind and the message, so a poll that fails every tick is one error),
 `closeButton`, `onDismiss`, `onAutoClose`, `toasterId` and `testId` live there.
 `id` is what turns "Saving…" into "Saved" in place rather than into two toasts,
 and `toastPromise` is the same idea for a whole async operation.
-
-**One import for callers.** `useToast()` returns all seven calls as one object —
-`toast.success`, `toast.error`, `toast.promise` — so a component imports the
-thing it uses rather than remembering which of seven names to bring in, and a
-later line that needs `toast.warning` costs no import change. The object is
-built once at module scope and its signatures are `typeof` the library's own
-functions, so it cannot drift from them. `lib/toast.ts` stays the place a
-service imports from, because `hooks/` is above it in the import matrix.
 
 **One import for callers.** `useToast()` returns all seven calls as one object —
 `toast.success`, `toast.error`, `toast.promise` — so a component imports the
