@@ -19,6 +19,7 @@ This `docs/` folder is the documentation set. Start with **Getting Started** if 
 | [Contributing](contributing.md) | Workflow, code quality, tests, CI, conventions | Contributors |
 | [Agent documentation](agents/README.md) | Which skill applies, where each came from, and which one wins | AI agents, contributors |
 | [Comments](comments.md) | Threaded comments on cards: likes, dislikes, and how a thread is stored | Contributors |
+| [Reliability audit](reliability-audit.md) | What the server does when a dependency fails, and the five gaps | Operators, contributors |
 | [Splitting deploys](deploy-split.md) | Why the API is on Vercel and the web app on Render, and what a split costs | Operators |
 | [The toaster's API](toaster-axes.md) | Why `components/toaster/` looks the way it does, and what may change | Contributors |
 
