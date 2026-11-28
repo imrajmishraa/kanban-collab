@@ -23,6 +23,20 @@ Read in this order:
 Do the steps in order. Skipping the first three is how a fix ends up on the wrong
 cause.
 
+Which skill carries which step — primary only; a second is a review pass
+([`docs/agents/skill-selection.md`](docs/agents/skill-selection.md)):
+
+| Step | Skill | When |
+|---|---|---|
+| 1 Understand | `brainstorming` | a new feature: ask until scope, states and what must not change are clear |
+| 1 Understand | `systematic-debugging` | a bug or any failure: reproduce, isolate, find the cause |
+| 4 Reproduce | `test-driven-development` | a behaviour change: the failing test comes first |
+| 5 Design | `codebase-design` | a change that moves a module boundary |
+| 6 Implement | `using-git-worktrees`, `executing-plans` | a multi-step change: isolate it, then follow the plan |
+| 6 Implement | the domain row in §7 | always: one primary skill |
+| 7 Verify | `verification-before-completion` | before saying "done" |
+| 8 Report | `code-review` | the review pass, never while still writing |
+
 ### 1. Understand the problem — before any edit
 
 - Restate it in your own words: what is expected, what happens, for whom, at
@@ -33,8 +47,9 @@ cause.
   saved the library's intermediate layout over the stored width.)
 - Ask for the cause, not the symptom: *who writes this state, and when?* If more
   than one thing writes it, that is usually the bug.
-- Ask one question only if you are blocked. Otherwise state your assumption in one
-  line and go on.
+- A bug or a small change: ask one question only if you are blocked; otherwise
+  state your assumption in one line and go on. A **new feature**: ask the
+  developer first (`brainstorming`) — no code before the scope is answered.
 
 ### 2. Read the real code
 
@@ -104,6 +119,10 @@ and say so.
 Use the template in §3. Lead with what matters, label the evidence, list what you
 did not look at. Never write "bug free".
 
+**Stuck?** Two failed attempts at the same step, or a step that needs something
+you cannot get — a network, a browser, a credential, a skill's source — and you
+stop. Do not try a third variant. File a **Blocked** report (§3) and wait.
+
 ---
 
 ## 2. Evidence labels
@@ -152,6 +171,32 @@ Not in this change   what you saw and left alone
 A patch is delivered as the diff plus a commit message. Message style is the
 repo's: `type(scope): subject`, then *what was wrong → why → what changed →
 behaviour to know → verification → not in this commit*.
+
+### Blocked (you are stuck, or the decision is not yours)
+
+```
+Step           which step of the loop (§1), and what you were trying to do
+Tried          each attempt, one line, with its evidence label (§2)
+Stuck on       the exact thing: an error, a missing input, two rules that disagree
+Options        two or three ways forward, each with what it costs and what it risks
+Question       one question, phrased so a one-word answer unblocks it
+Safe to wait   what you did not touch, so nothing is left half-changed
+```
+
+### Skill query (no row in §7 fits)
+
+```
+Need           the question the work answers, in one line
+Searched       the `find-skills` / skills.sh queries you ran, and `docs/agents/skill-sources.md`
+               (skills already checked, with the command that installs each)
+Candidates     each: name, source repository, and whether its SKILL.md was read
+Would do here  what it would change in this task, and which §7 row it overlaps
+Recommendation use / do not use, and why
+Question       "May I use <skill>?"  A yes adds the row (§7 and the registry) in
+               the same change
+```
+
+Four templates, and no more: Review, Fix, Blocked, Skill query.
 
 ---
 
@@ -202,6 +247,15 @@ Check for these before you call something done.
 - Keyboard shortcuts go through **one** registration. Search for the key before
   binding it.
 - Change layout behaviour → change [`DESIGN.md`](DESIGN.md) in the same PR.
+- **Motion and shadows.** Every UI change runs `npm run lint:motion` in `client/`
+  and reads the `transitions.dev` review pass. The numbers are `DESIGN.md` →
+  *Motion principles*: 300ms ceiling, the three named exceptions, no shadows,
+  `motion-reduce:transition-none` on every transition, and never animate
+  `box-shadow`. A control has a hover, focus-visible, active and disabled state;
+  it gets a transition only if the transition answers a question.
+- `npx transitions-agent` (scan) may be run to read its findings. **`fix` is the
+  developer's**: it applies a diff on a "yes", and its `revamp` mode replaces
+  motion wholesale, which `DESIGN.md` has not agreed to.
 
 ---
 
@@ -253,6 +307,13 @@ which one wins when two disagree is in
 | `api-error-design` | the shape of an error the API returns: code, message, and what the client can act on | the copy in the client's error UI |
 | `error-handling-patterns` | where a failure is caught, retried or surfaced, on both sides | swallowing a failure — see §4 |
 | `code-review` | a review of a branch or PR since a fixed point, on two axes: this repo's documented standards, and what the spec asked for | a review of code you are still writing — that is the loop in §1, not a second agent |
+| `brainstorming` | a new feature: turning the request into a scope by asking the developer — states, edges, what must not change | a bugfix or a copy change: `AGENTS.md` §1.1 says assume in one line and go |
+| `systematic-debugging` | any failure — reproduce it, isolate the cause, before proposing a fix | guessing a fix; a retry loop |
+| `test-driven-development` | a behaviour change: the failing test first, named after the rule it protects | docs-only changes; visual polish |
+| `executing-plans` | carrying out an agreed multi-step plan, step by step | choosing what to build |
+| `using-git-worktrees` | an isolated checkout for a multi-step change | a one-line change |
+| `verification-before-completion` | running the gates and reading their output before saying "done" | replacing `code-review` |
+| `codebase-design` | where a module boundary goes, and what a module exposes | the look of a surface — that is `DESIGN.md` |
 | `doc-coauthoring` | writing or restructuring a document in passes: outline, draft, critique | code comments; `docs/comments.md` decides those |
 | `ln-114-frontend-docs-creator` | a page about a component or a feature | API and deploy pages |
 | `ln-115-devops-docs-creator` | deploy, CI and environment pages | product pages |

@@ -15,6 +15,7 @@ lives outside this repository and changes without this repository knowing.
 | [`AGENTS.md`](../../AGENTS.md) | the order of work, the evidence labels, the traps |
 | [`skill-registry.md`](skill-registry.md) | where each skill came from, and how much of it was actually read |
 | [`skill-selection.md`](skill-selection.md) | which skill wins when two disagree, and how to compose them |
+| [`skill-sources.md`](skill-sources.md) | the skills that are **not** in §7: the install command, and whether each belongs here |
 
 **Patterns** — how the work is done, by domain:
 
@@ -45,7 +46,7 @@ documentation of it — sits below all three. See
 
 ## What is verified here, and what is not
 
-Twenty-one of the forty-four listed skills have had their `SKILL.md` read; the
+Twenty-eight of the fifty-one listed skills have had their `SKILL.md` read; the
 rest are recorded as **Unverified**, which means: the row tells you what
 `AGENTS.md` claims, not what the skill says. Read the skill before trusting the
 row.

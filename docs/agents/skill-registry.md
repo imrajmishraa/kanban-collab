@@ -41,6 +41,13 @@ in the report which parts you relied on and that its source was not inspected.
 | `Animation Principles - Deep Dive` | dylantarre/animation-principles `skills/04-by-skill-level/deep-dive/SKILL.md` | Verified | Disney's twelve principles with their technical numbers — volume-preserving squash, anticipation at 1:3 of the action, silhouette staging, settle and overshoot — as the **theory** behind a motion decision | — |
 | `vercel-react-best-practices` | vercel-labs/agent-skills `skills/react-best-practices/SKILL.md` | Verified | React structure and rendering performance | — |
 | `web-design-guidelines` | vercel-labs/agent-skills `skills/web-design-guidelines/SKILL.md` | Verified | a review of UI code against the Web Interface Guidelines | — |
+| `brainstorming` | obra/superpowers `skills/brainstorming/SKILL.md` | Verified | turning a feature request into a scope by asking the developer — states, edges, what must not change | — |
+| `systematic-debugging` | obra/superpowers `skills/systematic-debugging/SKILL.md` | Verified | reproducing and isolating a failure before changing code | — |
+| `test-driven-development` | obra/superpowers `skills/test-driven-development/SKILL.md` | Verified | the failing test first, before implementation code | — |
+| `executing-plans` | obra/superpowers `skills/executing-plans/SKILL.md` | Verified | carrying out an agreed plan step by step, in this session | — |
+| `using-git-worktrees` | obra/superpowers `skills/using-git-worktrees/SKILL.md` | Verified | an isolated checkout per task, before a multi-step change | — |
+| `verification-before-completion` | obra/superpowers `skills/verification-before-completion/SKILL.md` | Verified | running the gates and reading the output before claiming done | — |
+| `codebase-design` | mattpocock/skills `skills/engineering/codebase-design/SKILL.md` | Verified | deep modules: where a seam goes, what a module exposes | — |
 | `find-skills` | vercel-labs/skills `skills/find-skills/SKILL.md` | Verified | discovering whether a skill exists before writing the work by hand | — |
 | `redis-connections` | redis/agent-skills `skills/redis-connections/SKILL.md` (Redis, Inc., v0.1.0) | Verified | the Redis client: shared connections, pipelining, client-side caching, socket timeouts, and the commands never to call in production | — |
 | `redis-core` | redis/agent-skills `skills/redis-core/SKILL.md` (Redis, Inc., v0.1.0) | Verified | the data model: which structure for which job, and colon-separated key names | — |
