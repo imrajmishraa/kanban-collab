@@ -18,6 +18,8 @@ export interface VerifyOAuthInput {
   ipAddress?: string;
   deviceId?: string;
   platform?: Platform;
+  /** The request's cancellation. */
+  signal?: AbortSignal;
 }
 
 /** One instance: it holds no state, only the client ids it was built with. */
@@ -47,6 +49,7 @@ export async function verifyOAuthToken(
     ipAddress,
     deviceId,
     platform,
+    signal,
   } = input;
 
   let profile: OAuthProfile;
@@ -54,8 +57,11 @@ export async function verifyOAuthToken(
   if (provider === "google") {
     profile = await verifyGoogleIdToken(token);
   } else if (provider === "github") {
-    const { accessToken } = await github.exchangeCode({ code: token });
-    profile = await github.fetchProfile(accessToken);
+    const { accessToken } = await github.exchangeCode({
+      code: token,
+      ...(signal ? { signal } : {}),
+    });
+    profile = await github.fetchProfile(accessToken, signal);
   } else {
     throw unknownProviderError(provider);
   }

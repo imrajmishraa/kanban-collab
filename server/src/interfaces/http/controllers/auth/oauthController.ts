@@ -85,6 +85,7 @@ export const verifyOAuth = asyncHandler(async (req: Request, res: Response) => {
     token,
     ...(redirectUri ? { redirectUri } : {}),
     rememberMe: rememberMe ?? true,
+    ...(req.abortSignal ? { signal: req.abortSignal } : {}),
     ...(req.ip !== undefined ? { ipAddress: req.ip } : {}),
     ...(req.headers["user-agent"] !== undefined
       ? { userAgent: req.headers["user-agent"] }
@@ -284,6 +285,7 @@ export const oauthCallback = asyncHandler(
         providerName: provider,
         code,
         rememberMe,
+        ...(req.abortSignal ? { signal: req.abortSignal } : {}),
         ...(req.ip !== undefined ? { ipAddress: req.ip } : {}),
         ...(req.headers["user-agent"] !== undefined
           ? { userAgent: req.headers["user-agent"] }

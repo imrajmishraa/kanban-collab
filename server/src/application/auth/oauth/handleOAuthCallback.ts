@@ -16,6 +16,8 @@ export interface HandleOAuthCallbackInput {
   ipAddress?: string;
   deviceId?: string;
   platform?: Platform;
+  /** The request's cancellation — stops the provider calls when the client goes. */
+  signal?: AbortSignal;
 }
 
 export async function handleOAuthCallback(input: HandleOAuthCallbackInput) {
@@ -27,12 +29,16 @@ export async function handleOAuthCallback(input: HandleOAuthCallbackInput) {
     ipAddress,
     deviceId,
     platform,
+    signal,
   } = input;
 
   const provider = getProvider(providerName);
 
-  const { accessToken } = await provider.exchangeCode({ code });
-  const profile = await provider.fetchProfile(accessToken);
+  const { accessToken } = await provider.exchangeCode({
+    code,
+    ...(signal ? { signal } : {}),
+  });
+  const profile = await provider.fetchProfile(accessToken, signal);
 
   return signInWithProvider({
     profile,

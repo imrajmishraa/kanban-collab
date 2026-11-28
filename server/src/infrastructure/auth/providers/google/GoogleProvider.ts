@@ -88,7 +88,14 @@ export class GoogleProvider implements OAuthProvider {
     }
   }
 
-  async fetchProfile(accessToken: string): Promise<OAuthProfile> {
+  /**
+   * The token exchange above goes through `google-auth-library`, which takes no
+   * `AbortSignal`; this call is ours, so it does.
+   */
+  async fetchProfile(
+    accessToken: string,
+    signal?: AbortSignal,
+  ): Promise<OAuthProfile> {
     let data: GoogleUserInfo;
 
     try {
@@ -101,6 +108,7 @@ export class GoogleProvider implements OAuthProvider {
          exchange (which does use the client) succeeded. */
       const response = await outboundFetch(GOOGLE_CONFIG.userInfoUrl, {
         headers: { Authorization: `Bearer ${accessToken}` },
+        ...(signal ? { signal } : {}),
       });
 
       if (!response.ok) {

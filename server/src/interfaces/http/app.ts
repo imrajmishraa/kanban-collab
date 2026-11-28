@@ -13,6 +13,7 @@ import crypto from "node:crypto";
 import { ENV } from "../../config/env";
 import { httpLogger } from "../../infrastructure/logging/childLogger";
 
+import { requestSignal } from "./middleware/requestSignal.middleware";
 import healthzRoute from "./routes/healthz/healthz.route";
 import authRoute from "./routes/auth/auth.route";
 import oauthRoute from "./routes/auth/oauthRoutes";
@@ -108,6 +109,10 @@ app.use(cookieParser());
 // CSRF — issue a readable token cookie, then require it back on unsafe methods.
 app.use(issueCsrfCookie);
 app.use(csrfProtection);
+
+// REQUEST SIGNAL — aborted when the client goes away before we answer
+
+app.use(requestSignal);
 
 // REQUEST ID + LOGGING
 
