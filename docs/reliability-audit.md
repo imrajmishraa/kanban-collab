@@ -14,7 +14,7 @@ integration suites were not run for it.
 |---|---|---|
 | MongoDB | `infrastructure/db/mongoose/dbConnect.ts` | Pool 5–50, `serverSelectionTimeoutMS` from `ENV`, socket 60s, connect 30s (lines 55–59). Reconnect is mongoose's own; the four lifecycle events are logged once. Boot awaits it, so a failed connect stops the boot. |
 | Redis | `infrastructure/cache/cacheClient.ts` | `connectTimeout: 2000` and a `reconnectStrategy` (lines 179–184). Every command goes through `safeCall`, which turns a throw into `null` — a cache miss. With no URL it is a `NoopCacheClient`, so the app runs without Redis. |
-| Outbound HTTP (OAuth) | `infrastructure/auth/providers/fetchWithRetry.ts` | 8s timeout, 2 retries, 300ms backoff. **Only** the OAuth providers use it. |
+| Outbound HTTP (OAuth) | `infrastructure/auth/providers/{github,google}/*Provider.ts` | Each of the four call sites inlines `AbortSignal.timeout(8_000)`, with `PROVIDER_TIMEOUT_MS` declared three times. **No retries anywhere**: a 503 is a failed sign-in. `auth/providers/fetchWithRetry.ts` implements timeout + retry, and **nothing imports it** — it has been unreachable since it landed. **Read** |
 | Outbound HTTP (everything else) | `interfaces/websockets/**`, `jobs/**` | No shared timeout or retry. **Read** — no `fetch(` outside `fetchWithRetry` carries a signal. |
 | Email | `infrastructure/email/emailTransport.ts` | No timeout, no retry visible. A slow SMTP host holds the caller. **Read** |
 | HTTP server | `main.ts` | `closeAllConnections()` on shutdown, so `close()` completes. No `server.headersTimeout` / `requestTimeout` tuning. **Read** |
@@ -43,11 +43,13 @@ These are the parts the plan's phases 3–7 would otherwise propose rebuilding.
 
 ## The five gaps
 
-**1. Outbound policy exists in one place, for one caller.** `fetchWithRetry`
-lives under `auth/providers/` and is imported only there. Every other outbound
-call — and the email transport — has no deadline, so a stuck host holds a
-request until the platform gives up. *Smallest fix:* move the helper to
-`infrastructure/http/` and make it the only way this server calls out.
+**1. The outbound policy is written down twice and applied nowhere.**
+`fetchWithRetry` implements timeout and retry and **no file imports it**; the
+providers inline their own `AbortSignal.timeout(8_000)` at four call sites and
+never retry; the email transport has neither. A dead helper is worse than a
+missing one — it reads as "this is handled". *Smallest fix:* one helper in
+`infrastructure/http/` that the providers actually call, and delete the
+unreachable one.
 
 **2. No circuit breaker.** A dependency that is down is asked again on every
 request. With retries on top, an outage turns into N×3 attempts per second.
@@ -78,7 +80,7 @@ command (a `ping`), so a connection that is up but wedged still reads as ready.
 | Mongo drops at runtime | mongoose reconnects; `/readyz` reports 503 | **Read** |
 | Redis down at boot | `NoopCacheClient`; the app serves | **Read** |
 | Redis drops at runtime | commands throw → `safeCall` → cache miss | **Read** |
-| OAuth provider slow | abandoned at 8s, retried twice | **Read** |
+| OAuth provider slow | abandoned at 8s, **not retried** | **Read** |
 | Any other outbound host slow | waits for the platform | **Read** — no signal |
 | Client disconnects mid-request | the work continues to completion | **Assumed** — no abort wiring found |
 | `SIGTERM` | ordered close, 15s ceiling, exit 1 on overrun | **Read** |
