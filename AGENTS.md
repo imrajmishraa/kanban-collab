@@ -253,6 +253,13 @@ which one wins when two disagree is in
 | `api-error-design` | the shape of an error the API returns: code, message, and what the client can act on | the copy in the client's error UI |
 | `error-handling-patterns` | where a failure is caught, retried or surfaced, on both sides | swallowing a failure — see §4 |
 | `code-review` | a review of a branch or PR since a fixed point, on two axes: this repo's documented standards, and what the spec asked for | a review of code you are still writing — that is the loop in §1, not a second agent |
+| `brainstorming` | a new feature: turning the request into a scope by asking the developer — states, edges, what must not change | a bugfix or a copy change: `AGENTS.md` §1.1 says assume in one line and go |
+| `systematic-debugging` | any failure — reproduce it, isolate the cause, before proposing a fix | guessing a fix; a retry loop |
+| `test-driven-development` | a behaviour change: the failing test first, named after the rule it protects | docs-only changes; visual polish |
+| `executing-plans` | carrying out an agreed multi-step plan, step by step | choosing what to build |
+| `using-git-worktrees` | an isolated checkout for a multi-step change | a one-line change |
+| `verification-before-completion` | running the gates and reading their output before saying "done" | replacing `code-review` |
+| `codebase-design` | where a module boundary goes, and what a module exposes | the look of a surface — that is `DESIGN.md` |
 | `doc-coauthoring` | writing or restructuring a document in passes: outline, draft, critique | code comments; `docs/comments.md` decides those |
 | `ln-114-frontend-docs-creator` | a page about a component or a feature | API and deploy pages |
 | `ln-115-devops-docs-creator` | deploy, CI and environment pages | product pages |

@@ -45,7 +45,7 @@ documentation of it — sits below all three. See
 
 ## What is verified here, and what is not
 
-Twenty-one of the forty-four listed skills have had their `SKILL.md` read; the
+Twenty-eight of the fifty-one listed skills have had their `SKILL.md` read; the
 rest are recorded as **Unverified**, which means: the row tells you what
 `AGENTS.md` claims, not what the skill says. Read the skill before trusting the
 row.
