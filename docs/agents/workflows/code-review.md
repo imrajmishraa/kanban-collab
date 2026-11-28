@@ -10,9 +10,9 @@ branch or PR; use the loop below on a change you are still writing.
 ## Read the change, not the summary
 
 ```
-git log --oneline origin/main..HEAD
-git diff --stat origin/main...HEAD
-git diff origin/main...HEAD -- <the file you are unsure about>
+git log --oneline origin/master..HEAD
+git diff --stat origin/master...HEAD
+git diff origin/master...HEAD -- <the file you are unsure about>
 ```
 
 A PR description is a claim. The diff is the change. Where they disagree, the
@@ -24,7 +24,7 @@ diff wins and the description is a defect.
 |---|---|---|
 | 1 | One concern? | `git log --oneline` — can each commit be described without "and"? |
 | 2 | Fits its class? | `node scripts/check-change-budget.mjs --strict` |
-| 3 | A baseline changed? | `git diff origin/main...HEAD -- '*baseline*.json'` — any hit needs a reason |
+| 3 | A baseline changed? | `git diff origin/master...HEAD -- '*baseline*.json'` — any hit needs a reason |
 | 4 | Files in the right place? | `cd client && node scripts/check-paths.mjs --strict` |
 | 5 | New components under budget? | `cd client && node scripts/check-surface.mjs --strict` |
 | 6 | Looked at three surfaces? | the PR says which, or says which it could not |

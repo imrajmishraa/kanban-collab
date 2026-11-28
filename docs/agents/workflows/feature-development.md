@@ -6,7 +6,7 @@ steps, no restatement of the patterns — those are linked where they apply.
 ## 1. Before the first edit
 
 ```
-git switch -c feature/<name> origin/main
+git switch -c feature/<name> origin/master
 grep -rn "<the thing>" client/src server/src
 ```
 

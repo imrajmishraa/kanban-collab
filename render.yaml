@@ -7,7 +7,7 @@ services:
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     # Deploy only when the CI/CD workflow fires the deploy hook for this
-    # service (see .github/workflows/ci-cd.yml), not on every push to main.
+    # service (see .github/workflows/ci-cd.yml), not on every push to master.
     # `off` is the current spelling; `autoDeploy: false` is the deprecated alias.
     autoDeployTrigger: 'off'
     pullRequestPreviewsEnabled: true

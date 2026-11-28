@@ -206,7 +206,7 @@ desktop rules). A green `tsc` does not mean CI will pass — run `npm run check`
   non-test data).
 - Changing an OAuth redirect URI, a cookie scope, or a signing secret.
 - Switching the server between container and function deployment.
-- Force-pushing, rewriting history, or touching `main` directly.
+- Force-pushing, rewriting history, or touching `master` directly.
 
 ---
 

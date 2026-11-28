@@ -26,7 +26,7 @@
  * silently widening the budget.
  *
  * Usage:
- *   node scripts/check-change-budget.mjs                 # vs origin/main
+ *   node scripts/check-change-budget.mjs                 # vs origin/master
  *   node scripts/check-change-budget.mjs <base-ref>
  *   node scripts/check-change-budget.mjs --strict        # exit 1 on a breach
  */
@@ -82,10 +82,10 @@ function resolveBase() {
   if (baseArg) return baseArg;
   if (process.env.GITHUB_BASE_SHA) return process.env.GITHUB_BASE_SHA;
 
-  /* CI on a pull_request event has the base branch, not origin/main. */
+  /* CI on a pull_request event has the base branch, not origin/master. */
   if (process.env.GITHUB_BASE_REF) return `origin/${process.env.GITHUB_BASE_REF}`;
 
-  return "origin/main";
+  return "origin/master";
 }
 
 function mergeBase(base) {
