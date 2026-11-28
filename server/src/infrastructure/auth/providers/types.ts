@@ -17,6 +17,8 @@ export interface AuthorizeUrlParams {
 export interface ExchangeCodeParams {
   code: string;
   codeVerifier?: string;
+  /** The caller's cancellation — the request's, when there is one. */
+  signal?: AbortSignal;
 }
 
 export interface ExchangeCodeResult {
@@ -29,5 +31,8 @@ export interface OAuthProvider {
   readonly name: AuthProvider;
   getAuthorizeUrl(params: AuthorizeUrlParams): string;
   exchangeCode(params: ExchangeCodeParams): Promise<ExchangeCodeResult>;
-  fetchProfile(accessToken: string): Promise<OAuthProfile>;
+  fetchProfile(
+    accessToken: string,
+    signal?: AbortSignal,
+  ): Promise<OAuthProfile>;
 }

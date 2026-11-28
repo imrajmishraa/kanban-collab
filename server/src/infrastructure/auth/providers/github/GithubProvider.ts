@@ -68,12 +68,14 @@ export class GithubProvider implements OAuthProvider {
 
   async exchangeCode({
     code,
+    signal,
   }: ExchangeCodeParams): Promise<ExchangeCodeResult> {
     let payload: TokenPayload;
 
     try {
       const response = await outboundFetch(GITHUB_CONFIG.tokenUrl, {
         method: "POST",
+        ...(signal ? { signal } : {}),
         headers: {
           accept: "application/json",
           "content-type": "application/json",
@@ -114,13 +116,19 @@ export class GithubProvider implements OAuthProvider {
     return { accessToken };
   }
 
-  async fetchProfile(accessToken: string): Promise<OAuthProfile> {
+  async fetchProfile(
+    accessToken: string,
+    signal?: AbortSignal,
+  ): Promise<OAuthProfile> {
     const headers = { ...API_HEADERS, authorization: `Bearer ${accessToken}` };
 
     let user: GithubUser;
 
     try {
-      const response = await outboundFetch(GITHUB_CONFIG.userUrl, { headers });
+      const response = await outboundFetch(GITHUB_CONFIG.userUrl, {
+        headers,
+        ...(signal ? { signal } : {}),
+      });
 
       if (!response.ok) {
         throw new Error(`GET /user returned HTTP ${response.status}`);
@@ -141,6 +149,7 @@ export class GithubProvider implements OAuthProvider {
     try {
       const response = await outboundFetch(GITHUB_CONFIG.emailsUrl, {
         headers,
+        ...(signal ? { signal } : {}),
       });
 
       if (!response.ok) {
