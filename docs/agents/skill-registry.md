@@ -38,9 +38,12 @@ in the report which parts you relied on and that its source was not inspected.
 | `web-typography` | wondelai/skills `web-typography/SKILL.md` | Verified | selecting, pairing and loading typefaces — **out of scope for this app**, where the three families are fixed | — |
 | `uizze-ui` | uizze/uizze `skills/uizze-ui/SKILL.md` | Verified | UI/UX patterns and real-app examples, in a prototype | — |
 | `transitions.dev` | Jakubantalik/transitions.dev `skills/transitions-dev/SKILL.md` | Verified | a transition's duration and curve — and its `transitions review` pass, which finds ad-hoc durations worth tokenising | — |
+| `Animation Principles - Deep Dive` | dylantarre/animation-principles `skills/04-by-skill-level/deep-dive/SKILL.md` | Verified | Disney's twelve principles with their technical numbers — volume-preserving squash, anticipation at 1:3 of the action, silhouette staging, settle and overshoot — as the **theory** behind a motion decision | — |
 | `vercel-react-best-practices` | vercel-labs/agent-skills `skills/react-best-practices/SKILL.md` | Verified | React structure and rendering performance | — |
 | `web-design-guidelines` | vercel-labs/agent-skills `skills/web-design-guidelines/SKILL.md` | Verified | a review of UI code against the Web Interface Guidelines | — |
 | `find-skills` | vercel-labs/skills `skills/find-skills/SKILL.md` | Verified | discovering whether a skill exists before writing the work by hand | — |
+| `redis-connections` | redis/agent-skills `skills/redis-connections/SKILL.md` (Redis, Inc., v0.1.0) | Verified | the Redis client: shared connections, pipelining, client-side caching, socket timeouts, and the commands never to call in production | — |
+| `redis-core` | redis/agent-skills `skills/redis-core/SKILL.md` (Redis, Inc., v0.1.0) | Verified | the data model: which structure for which job, and colon-separated key names | — |
 | `icons-badges` | not inspected | Unverified | icon and badge patterns, and the motion that carries them | — |
 | `better-icons` | not inspected | Unverified | a second reading when an icon is ambiguous | — |
 | `pikaicons-skills` | not inspected | Unverified | icon motion only — not an icon set | — |
@@ -64,12 +67,13 @@ in the report which parts you relied on and that its source was not inspected.
 | `ln-120-reference-docs-creator` | not inspected | Unverified | reference pages: an API surface, options, tables of facts | — |
 | `ln-130-tasks-docs-creator` | not inspected | Unverified | runbooks and checklists someone executes | — |
 | `ln-140-test-docs-creator` | not inspected | Unverified | what a suite covers, and why | — |
+| `scheduling-and-queue` | social-media-skills/skills `skills/scheduling-and-queue/SKILL.md` (v1.0.0) | Rejected | scheduling and publishing **social media** posts through WoopSocial — not applicable: this app schedules no social content and has no connected-account surface. Its one transferable rule is already this repo's: never take a side-effectful action without showing exactly what will happen | — |
 | `platform-encryption-configure` | forcedotcom/sf-skills `skills/platform-encryption-configure/SKILL.md` | Rejected | Salesforce Platform Encryption — not applicable: this repository is Express and MongoDB, with no Salesforce surface | — |
 | `popups` | coreyhaines31/marketingskills `skills/popups/SKILL.md` (v2.0.4) | Rejected | popup, modal and banner conversion work — not applicable yet: no popups, no email capture, no CRO experiments in `client/`. Revisit if a waitlist or announcement surface is added | — |
 
 ## What is still Unverified, and how to close it
 
-Twenty-four rows are catalogued but not read. Their sources live in the skills
+Twenty-three rows are catalogued but not read. Their sources live in the skills
 registry each agent installs for itself, not in this repository.
 
 Three ways to close one, in order of trust:
@@ -81,8 +85,8 @@ Three ways to close one, in order of trust:
 3. **A copy somewhere else** — readable, but a different document until someone
    confirms the version. Mark it `Verified` only after that.
 
-`missing-skill-sources.md`, delivered with this change, lists what a GitHub code
-search turned up for each one.
+`missing-skill-sources.md`, delivered with an earlier change, lists what a GitHub
+code search turned up for each one.
 
 ## Adding a row
 

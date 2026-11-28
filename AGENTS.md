@@ -226,6 +226,7 @@ which one wins when two disagree is in
 | `better-typography` | checking spacing, tracking, line length and numerals of a text surface | choosing a new family: §Typography in `DESIGN.md` decides |
 | `web-typography` | the same, as a second reading when a type scale looks wrong | adding a fourth family |
 | `transitions.dev` | picking a duration and curve for a transition | anything outside `DESIGN.md` → *Motion principles* (300ms ceiling, reduced motion) |
+| `Animation Principles - Deep Dive` | a motion question that needs the principle behind a number — why a settle overshoots, what anticipation does to perceived weight | the numbers: `DESIGN.md` → *Motion principles* sets the 300ms ceiling and the two-per-component limit. Its 20–50% squash and 1:3 anticipation-frame ratios are character animation, not a work surface |
 | `uizze-ui` | ideas for component structure in a prototype | the app's tokens, radii and shadows (hairlines, no shadows) |
 | `impeccable` (`typeset` mode) | a typography pass over a surface: hierarchy, role scale, measure, weight — audit first, then edit | replacing the three families in `DESIGN.md`; the mode improves what is there |
 | `hugeicons` | choosing, sizing and stroking an icon from the library already in 144 files | a second icon library: this app has one |
@@ -246,6 +247,8 @@ which one wins when two disagree is in
 | `yjs` | the shared document's model: `Y.Map` / `Y.Array`, and what is shared rather than local | the socket layer — that is `y-websocket` |
 | `yjs-best-practices` | awareness, undo scope, garbage collection, and what must never enter a shared doc | the editor's own UI state |
 | `websocket-engineer` | the server side of the socket: reconnect, backoff, presence, fan-out | REST endpoints |
+| `redis-connections` | the Redis client: pooling, multiplexing, pipelining, socket timeouts, and the commands never to call in production (`KEYS`, `HGETALL`) | a Redis data model — that is `redis-core`; and anything outside `server/src/infrastructure/cache` |
+| `redis-core` | the data model: which structure for which job, and colon-separated key names | the cache's connection lifecycle, and the app's zustand keys — those are browser storage, not Redis |
 | `api-and-interface-design` | the shape of a boundary: a REST contract, a module's public surface, the types either side of it | the client's error copy, and an endpoint's business rules |
 | `api-error-design` | the shape of an error the API returns: code, message, and what the client can act on | the copy in the client's error UI |
 | `error-handling-patterns` | where a failure is caught, retried or surfaced, on both sides | swallowing a failure — see §4 |
