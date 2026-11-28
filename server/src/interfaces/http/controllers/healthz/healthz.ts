@@ -3,7 +3,11 @@ import mongoose from "mongoose";
 
 import { asyncHandler } from "../../../../shared/utils/asyncHandler";
 import { ApiResponse } from "../../../../shared/utils/ApiResponse";
-import { isCacheHealthy } from "../../../../infrastructure/cache/cacheClient";
+import { getCacheClient } from "../../../../infrastructure/cache/cacheClient";
+import {
+  probeMongo,
+  probeRedis,
+} from "../../../../infrastructure/health/dependencyChecks";
 import { httpLogger } from "../../../../infrastructure/logging/childLogger";
 import { ENV } from "../../../../config/env";
 
@@ -55,21 +59,26 @@ export const healthz = asyncHandler(async (_req, res) => {
  * Returns 200 when everything is healthy, 503 when any dependency fails.
  */
 export const readyz = asyncHandler(async (_req, res) => {
-  const checks: Record<string, { status: "up" | "down"; detail?: string }> = {};
+  /* Each check is a round-trip with its own deadline, not a flag: `readyState`
+     and `isReady` say the socket is open, and a socket can be open while the
+     server behind it answers nothing. */
+  const mongo = await probeMongo(mongoose.connection);
+  const redis = await probeRedis(getCacheClient);
 
-  // ── MongoDB ──────────────────────────────────────────────────────────────
-  const mongoReady = mongoose.connection.readyState === 1;
-  checks["mongo"] = {
-    status: mongoReady ? "up" : "down",
-    ...(mongoReady
-      ? {}
-      : { detail: `readyState=${mongoose.connection.readyState}` }),
-  };
-
-  // ── Redis (cache) ────────────────────────────────────────────────────────
-  const redisReady = await isCacheHealthy();
-  checks["redis"] = {
-    status: redisReady ? "up" : "down",
+  const checks: Record<
+    string,
+    { status: "up" | "down"; detail?: string; ms: number }
+  > = {
+    [mongo.name]: {
+      status: mongo.status,
+      ms: mongo.ms,
+      ...(mongo.detail ? { detail: mongo.detail } : {}),
+    },
+    [redis.name]: {
+      status: redis.status,
+      ms: redis.ms,
+      ...(redis.detail ? { detail: redis.detail } : {}),
+    },
   };
 
   const allUp = Object.values(checks).every((c) => c.status === "up");

@@ -18,6 +18,11 @@ export interface CacheClient {
   exists(key: string): Promise<number>;
   expire(key: string, ttlSeconds: number): Promise<boolean>;
   incr(key: string): Promise<number>;
+  /**
+   * A round-trip, not a flag. `isReady` says the socket is open; this says the
+   * server answered — the difference a readiness probe is for.
+   */
+  ping(): Promise<boolean>;
   quit(): Promise<void>;
 }
 
@@ -56,6 +61,11 @@ class NoopCacheClient implements CacheClient {
 
   async incr(_key: string): Promise<number> {
     return 0;
+  }
+
+  /** No server, so nothing answers. */
+  async ping(): Promise<boolean> {
+    return false;
   }
 
   async quit(): Promise<void> {
@@ -135,6 +145,12 @@ function wrapRealClient(client: RedisClientType): CacheClient {
 
     async incr(key) {
       return safeCall(() => client.incr(key));
+    },
+
+    async ping() {
+      /* `safeCall` turns a dead socket into `null`, and `null` is not PONG. */
+      const reply = await safeCall(() => client.ping());
+      return reply === "PONG";
     },
 
     async quit() {
