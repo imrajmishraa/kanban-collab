@@ -187,7 +187,8 @@ Safe to wait   what you did not touch, so nothing is left half-changed
 
 ```
 Need           the question the work answers, in one line
-Searched       the `find-skills` / skills.sh queries you ran
+Searched       the `find-skills` / skills.sh queries you ran, and `docs/agents/skill-sources.md`
+               (skills already checked, with the command that installs each)
 Candidates     each: name, source repository, and whether its SKILL.md was read
 Would do here  what it would change in this task, and which §7 row it overlaps
 Recommendation use / do not use, and why

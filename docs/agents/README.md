@@ -15,6 +15,7 @@ lives outside this repository and changes without this repository knowing.
 | [`AGENTS.md`](../../AGENTS.md) | the order of work, the evidence labels, the traps |
 | [`skill-registry.md`](skill-registry.md) | where each skill came from, and how much of it was actually read |
 | [`skill-selection.md`](skill-selection.md) | which skill wins when two disagree, and how to compose them |
+| [`skill-sources.md`](skill-sources.md) | the skills that are **not** in §7: the install command, and whether each belongs here |
 
 **Patterns** — how the work is done, by domain:
 
