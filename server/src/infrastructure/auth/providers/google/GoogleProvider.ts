@@ -14,6 +14,8 @@ import {
   oauthProfileFetchFailedError,
 } from "../../../../shared/errors/auth/oauth";
 
+import { outboundFetch } from "../../../http/outboundFetch";
+
 /**
  * A client per operation, not one shared instance.
  *
@@ -40,7 +42,6 @@ function reason(error: unknown): string {
  * Without it a stuck connection holds the request (and its socket) until the
  * platform gives up, which on a serverless host is the whole invocation budget.
  */
-const PROVIDER_TIMEOUT_MS = 8_000;
 
 export class GoogleProvider implements OAuthProvider {
   readonly name = "google" as const;
@@ -98,9 +99,8 @@ export class GoogleProvider implements OAuthProvider {
          callback is set." The header passed in here never got a chance to be
          used, so the profile call failed 100% of the time while the token
          exchange (which does use the client) succeeded. */
-      const response = await fetch(GOOGLE_CONFIG.userInfoUrl, {
+      const response = await outboundFetch(GOOGLE_CONFIG.userInfoUrl, {
         headers: { Authorization: `Bearer ${accessToken}` },
-        signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
       });
 
       if (!response.ok) {

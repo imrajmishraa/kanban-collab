@@ -12,6 +12,8 @@ import {
   oauthProfileFetchFailedError,
 } from "../../../../shared/errors/auth/oauth";
 
+import { outboundFetch } from "../../../http/outboundFetch";
+
 /**
  * GitHub is talked to over `fetch` directly, not through Octokit.
  *
@@ -49,7 +51,6 @@ interface TokenPayload {
  * Without it a stuck connection holds the request (and its socket) until the
  * platform gives up, which on a serverless host is the whole invocation budget.
  */
-const PROVIDER_TIMEOUT_MS = 8_000;
 
 export class GithubProvider implements OAuthProvider {
   readonly name = "github" as const;
@@ -71,9 +72,8 @@ export class GithubProvider implements OAuthProvider {
     let payload: TokenPayload;
 
     try {
-      const response = await fetch(GITHUB_CONFIG.tokenUrl, {
+      const response = await outboundFetch(GITHUB_CONFIG.tokenUrl, {
         method: "POST",
-        signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
         headers: {
           accept: "application/json",
           "content-type": "application/json",
@@ -120,10 +120,7 @@ export class GithubProvider implements OAuthProvider {
     let user: GithubUser;
 
     try {
-      const response = await fetch(GITHUB_CONFIG.userUrl, {
-        headers,
-        signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
-      });
+      const response = await outboundFetch(GITHUB_CONFIG.userUrl, { headers });
 
       if (!response.ok) {
         throw new Error(`GET /user returned HTTP ${response.status}`);
@@ -142,9 +139,8 @@ export class GithubProvider implements OAuthProvider {
        `user:email` scope; a token without it gets a 404 here, which must not
        fail a sign-in that already has a profile. */
     try {
-      const response = await fetch(GITHUB_CONFIG.emailsUrl, {
+      const response = await outboundFetch(GITHUB_CONFIG.emailsUrl, {
         headers,
-        signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
       });
 
       if (!response.ok) {
