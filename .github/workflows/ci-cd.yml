@@ -6,12 +6,12 @@ name: CI/CD
 #   client/**  -> Render  (kanban-collab-client)   secret: RENDER_DEPLOY_HOOK_WEB
 #   render.yaml -> Render  (it is the client service definition)
 #
-# Checks always run for the side that changed. Deploys run only on main, only
+# Checks always run for the side that changed. Deploys run only on master, only
 # for the side that actually changed, and only after that side's checks passed.
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
 
 concurrency:
@@ -136,7 +136,7 @@ jobs:
   # ───────────────────────────────────────────────────────────────────────────
   # Change budget — docs/change-rules.md § 1.
   #
-  # Pull requests only: on a push to main the diff is already merged, and the
+  # Pull requests only: on a push to master the diff is already merged, and the
   # budget is a review tool, not a deployment gate.
   # ───────────────────────────────────────────────────────────────────────────
 
@@ -203,7 +203,7 @@ jobs:
     name: Deploy API → Vercel
     needs: [changes, server]
     if: >
-      github.ref == 'refs/heads/main' &&
+      github.ref == 'refs/heads/master' &&
       needs.changes.outputs.server_app == 'true' &&
       needs.server.result == 'success'
     runs-on: ubuntu-latest
@@ -239,7 +239,7 @@ jobs:
     name: Deploy Web → Render
     needs: [changes, client]
     if: >
-      github.ref == 'refs/heads/main' &&
+      github.ref == 'refs/heads/master' &&
       needs.changes.outputs.client_app == 'true' &&
       needs.client.result == 'success'
     runs-on: ubuntu-latest

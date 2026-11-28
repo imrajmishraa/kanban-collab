@@ -14,10 +14,10 @@ cd ../client && npm install && cp .env.example .env     # set VITE_WS_URL
 
 ## 2. Workflow
 
-1. Branch off `main` (`feat/…`, `fix/…`, `docs/…`, `chore/…`).
+1. Branch off `master` (`feat/…`, `fix/…`, `docs/…`, `chore/…`).
 2. Make your change with tests where it matters.
 3. Run the checks locally (below) — CI runs the same ones.
-4. Open a PR against `main` with a clear description of **what** and **why**.
+4. Open a PR against `master` with a clear description of **what** and **why**.
 
 Keep commits focused. Reference the issue/area you're touching in the PR description.
 
@@ -61,13 +61,13 @@ The server validates its environment on import, so tests need the required env v
 
 ## 5. CI
 
-`.github/workflows/ci-cd.yml` runs per-package (path-filtered) on every push/PR to `main`:
+`.github/workflows/ci-cd.yml` runs per-package (path-filtered) on every push/PR to `master`:
 
 ```
 npm ci → typecheck → lint → format:check → test → build
 ```
 
-On `main`, successful server/client jobs trigger the Render deploy hooks. `keep-alive.yml` self-pings the deployed service.
+On `master`, successful server/client jobs trigger the Render deploy hooks. `keep-alive.yml` self-pings the deployed service.
 
 ## 6. Conventions
 
