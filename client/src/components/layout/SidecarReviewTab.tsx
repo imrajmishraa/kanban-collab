@@ -216,7 +216,7 @@ export default function SidecarReviewTab() {
             className={`transition-colors motion-reduce:transition-none flex items-center gap-1 px-2.5 py-1 rounded text-xs font-sans font-medium cursor-pointer ${
               committed
                 ? "bg-(--success) text-(--solid-text)"
-                : "bg-(--link) hover:opacity-90 text-white"
+                : "bg-(--link) hover:opacity-90 text-(--solid-text)"
             }`}
           >
             <HugeiconsIcon

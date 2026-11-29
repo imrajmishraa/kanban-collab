@@ -214,11 +214,6 @@ export default function DashboardNavbar({
                       event.stopPropagation();
                       setMode("expanded");
                     }}
-                    /* A pointer gets a preview; the click above is the choice. The
-                     overlay that appears under this icon is what ends the preview,
-                     so leaving the icon needs no handler of its own — but a pointer
-                     that leaves the icon without entering the overlay must not leave
-                     it stuck, so the leave is scheduled with the usual grace. */
                     onMouseEnter={startPreview}
                     onMouseLeave={scheduleEnd}
                     onFocus={startPreview}

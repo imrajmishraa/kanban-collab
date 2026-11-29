@@ -115,6 +115,7 @@ export default function AntigravityComposer({
               type="button"
               className="transition-colors motion-reduce:transition-none flex size-7 items-center justify-center rounded-lg text-(--text-muted) hover:bg-(--tint-4) hover:text-(--text-primary)"
               title="Add Context / Attachment"
+              aria-label="Add Context / Attachment"
             >
               <HugeiconsIcon icon={Add01Icon} size={16} strokeWidth={1.8} />
             </button>
@@ -165,6 +166,7 @@ export default function AntigravityComposer({
               type="button"
               className="transition-colors motion-reduce:transition-none flex size-7 items-center justify-center rounded-lg text-(--text-muted) hover:bg-(--tint-4) hover:text-(--text-primary)"
               title="Voice Input"
+              aria-label="Voice Input"
             >
               <HugeiconsIcon icon={Mic01Icon} size={16} strokeWidth={1.8} />
             </button>
@@ -173,8 +175,9 @@ export default function AntigravityComposer({
               type="button"
               onClick={handleSend}
               disabled={!text.trim()}
-              className="transition-opacity motion-reduce:transition-none flex size-7 items-center justify-center rounded-full bg-(--link) text-white hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+              className="transition-opacity motion-reduce:transition-none flex size-7 items-center justify-center rounded-full bg-(--link) text-(--solid-text) hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
               title="Send Message (Enter)"
+              aria-label="Send Message"
             >
               <HugeiconsIcon icon={ArrowUp01Icon} size={16} strokeWidth={2.2} />
             </button>

@@ -124,6 +124,7 @@ export default function BottomTerminalPanel() {
             type="button"
             onClick={clearLogs}
             title="Clear Console"
+            aria-label="Clear Console"
             className="p-1 hover:text-(--text-primary) hover:bg-(--bg-surface) rounded transition-colors motion-reduce:transition-none cursor-pointer"
           >
             <HugeiconsIcon icon={CleanIcon} size={14} />
@@ -132,6 +133,7 @@ export default function BottomTerminalPanel() {
             type="button"
             onClick={toggle}
             title="Close Panel (⌘`)"
+            aria-label="Close Terminal"
             className="p-1 hover:text-(--text-primary) hover:bg-(--bg-surface) rounded transition-colors motion-reduce:transition-none cursor-pointer"
           >
             <HugeiconsIcon icon={Cancel01Icon} size={14} />
