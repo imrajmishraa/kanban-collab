@@ -85,6 +85,12 @@
   /* Dropdown and modal — the open/close asymmetry from the skill */
   --dropdown-open-dur: var(--duration-fast);
   --dropdown-close-dur: var(--duration-quick);
+
+  /* The three the `menu-dropdown` CSS reads by name. Pointed at the scale
+     rather than restated, so the numbers still live in one place. */
+  --dropdown-pre-scale: var(--scale-medium);
+  --dropdown-closing-scale: var(--scale-tiny);
+  --dropdown-ease: var(--ease-smooth-out);
   --modal-open-dur: var(--duration-fast);
   --modal-close-dur: var(--duration-quick);
 
