@@ -54,7 +54,7 @@ function setSystem(light: boolean): void {
 async function load() {
   vi.resetModules();
   const theme = await import("../lib/theme");
-  const store = await import("../stores/theme");
+  const store = await import("../stores/appConfig");
   return { theme, store };
 }
 
@@ -132,10 +132,10 @@ describe("installThemeMatcher", () => {
     prefersLight = true;
     const { store } = await load();
 
-    store.installThemeMatcher();
+    store.installThemeMatcher(store.useAppConfig);
 
-    expect(store.useThemeStore.getState().mode).toBe("system");
-    expect(store.useThemeStore.getState().theme).toBe("light");
+    expect(store.useAppConfig.getState().appearance.theme.mode).toBe("system");
+    expect(store.useAppConfig.getState().appearance.theme.theme).toBe("light");
     expect(root().classList.contains("light-theme")).toBe(true);
   });
 
@@ -147,36 +147,36 @@ describe("installThemeMatcher", () => {
     );
     const { store } = await load();
 
-    store.installThemeMatcher();
+    store.installThemeMatcher(store.useAppConfig);
 
-    expect(store.useThemeStore.getState().theme).toBe("light");
+    expect(store.useAppConfig.getState().appearance.theme.theme).toBe("light");
     expect(root().classList.contains("light-theme")).toBe(true);
 
     /* The OS now disagrees. A stored choice means it has no say. */
     setSystem(false);
-    expect(store.useThemeStore.getState().theme).toBe("light");
+    expect(store.useAppConfig.getState().appearance.theme.theme).toBe("light");
     expect(root().classList.contains("light-theme")).toBe(true);
   });
 
   it("hands the OS back its say when the mode returns to system", async () => {
     const { store } = await load();
 
-    store.installThemeMatcher();
-    store.useThemeStore.getState().setMode("dark");
+    store.installThemeMatcher(store.useAppConfig);
+    store.useAppConfig.getState().appearance.theme.setMode("dark");
     expect(root().classList.contains("dark")).toBe(true);
 
-    store.useThemeStore.getState().setMode("system");
+    store.useAppConfig.getState().appearance.theme.setMode("system");
     setSystem(true);
 
-    expect(store.useThemeStore.getState().theme).toBe("light");
+    expect(store.useAppConfig.getState().appearance.theme.theme).toBe("light");
     expect(root().classList.contains("light-theme")).toBe(true);
   });
 
   it("installs one binding however many times it is called", async () => {
     const { store } = await load();
 
-    store.installThemeMatcher();
-    store.installThemeMatcher();
+    store.installThemeMatcher(store.useAppConfig);
+    store.installThemeMatcher(store.useAppConfig);
 
     /* One listener means one callback per OS change, and nothing to unwind. */
     expect(osListeners.size).toBe(1);
@@ -188,7 +188,7 @@ describe("installThemeMatcher", () => {
   it("releases the OS listener when torn down", async () => {
     const { store } = await load();
 
-    const uninstall = store.installThemeMatcher();
+    const uninstall = store.installThemeMatcher(store.useAppConfig);
     expect(osListeners.size).toBe(1);
 
     uninstall();

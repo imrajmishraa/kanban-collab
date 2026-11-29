@@ -323,8 +323,11 @@ which one wins when two disagree is in
 | `ln-130-tasks-docs-creator` | runbooks and checklists someone executes | design rationale |
 | `ln-140-test-docs-creator` | what a suite covers, and why | the tests themselves |
 
-Motion follows `DESIGN.md` → *Motion principles* (ten principles, at most two per
-component).
+Motion follows `DESIGN.md` → *Motion principles*: ten principles, at most two per
+component, and a minor sub-component does not count against them. The durations
+there are starting points — a component sets its own, and a motion skill
+(`transitions.dev`) may set them for it; the report says which skill did. Reduced
+motion is the one rule no skill may relax.
 
 ### External Skills Discovery and Execution Policy
 

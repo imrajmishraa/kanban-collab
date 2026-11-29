@@ -1,4 +1,4 @@
-import { useThemeStore } from "@/stores/theme";
+import { useAppConfig } from "@/stores/appConfig";
 
 /**
  * The theme, as the app sees it.
@@ -12,9 +12,9 @@ import { useThemeStore } from "@/stores/theme";
  * through the store, not through here.
  */
 export function useTheme() {
-  const mode = useThemeStore((state) => state.mode);
-  const theme = useThemeStore((state) => state.theme);
-  const setMode = useThemeStore((state) => state.setMode);
+  const mode = useAppConfig((state) => state.appearance.theme.mode);
+  const theme = useAppConfig((state) => state.appearance.theme.theme);
+  const setMode = useAppConfig((state) => state.appearance.theme.setMode);
 
   return { mode, theme, setMode };
 }
