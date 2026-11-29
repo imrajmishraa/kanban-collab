@@ -9,6 +9,7 @@ import { SHELL } from "@/lib/shellLayout";
 
 import BottomTerminalPanel from "./BottomTerminalPanel";
 import { horizontalDividerClass } from "./divider";
+import AntigravityComposer from "@/components/workspace/AntigravityComposer";
 
 /**
  * The center workspace: the primary board/editor area, and the optional
@@ -70,6 +71,9 @@ export default function CentrePanelLayout({
 
             {/* `fixed` takes the bar out of the flow, so its height is reserved here. */}
             <div className="flex-1 pt-12">{children}</div>
+
+            {/* Antigravity Desktop Composer */}
+            <AntigravityComposer />
           </main>
         </Panel>
 
