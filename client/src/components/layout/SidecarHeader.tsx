@@ -6,13 +6,14 @@ import {
   GitCommitIcon,
   LayoutAlignRightIcon,
   PlusSignIcon,
+  Task01Icon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/cn";
 import { Tooltip } from "@/components/Tooltips/ToolTip";
 
-export type SidecarTab = "review" | "swarm" | "code";
+export type SidecarTab = "tasks" | "review" | "swarm" | "code";
 
 interface SidecarHeaderProps {
   activeTab: SidecarTab;
@@ -34,6 +35,24 @@ export default function SidecarHeader({
   return (
     <div className="flex h-10 shrink-0 items-center justify-between border-b border-(--hairline) bg-(--bg-surface)/70 px-2 select-none">
       <div className="flex items-center gap-1 overflow-x-auto min-w-0">
+        <button
+          type="button"
+          onClick={() => setActiveTab("tasks")}
+          className={cn(
+            "flex items-center gap-1.5 px-2.5 py-1 rounded text-xs transition-colors motion-reduce:transition-none cursor-pointer shrink-0",
+            activeTab === "tasks"
+              ? "bg-(--bg-card) text-(--text-primary) font-medium border border-(--hairline)"
+              : "text-(--text-muted) hover:text-(--text-secondary) hover:bg-(--bg-hover)",
+          )}
+        >
+          <HugeiconsIcon
+            icon={Task01Icon}
+            size={13}
+            className="text-(--link)"
+          />
+          <span>Tasks</span>
+        </button>
+
         <button
           type="button"
           onClick={() => setActiveTab("swarm")}

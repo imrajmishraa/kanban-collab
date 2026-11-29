@@ -76,20 +76,20 @@ export default function AntigravityComposer({
 
   return (
     <div className="relative mx-auto w-full max-w-2xl px-4 pb-4">
-      <div className="flex flex-col rounded-2xl border border-(--hairline) bg-(--bg-card)/90 backdrop-blur-md p-3 transition-colors duration-150 focus-within:border-(--hairline-strong) motion-reduce:transition-none">
+      <div className="transition-colors motion-reduce:transition-none duration-150 flex flex-col rounded-2xl border border-(--hairline) bg-(--bg-card)/90 backdrop-blur-md p-3 focus-within:border-(--hairline-strong)">
         {/* Top Context Pills (Host / Repo / Branch) */}
         <div className="flex items-center gap-2 pb-2 text-[11px] font-mono text-(--text-muted) border-b border-(--hairline)/50 select-none">
-          <div className="flex items-center gap-1.5 rounded-md px-1.5 py-0.5 bg-(--tint-4) text-(--text-secondary) cursor-pointer hover:bg-(--tint-6) transition-colors motion-reduce:transition-none">
+          <div className="transition-colors motion-reduce:transition-none flex items-center gap-1.5 rounded-md px-1.5 py-0.5 bg-(--tint-4) text-(--text-secondary) cursor-pointer hover:bg-(--tint-6)">
             <HugeiconsIcon icon={ComputerIcon} size={13} strokeWidth={1.8} />
             <span>This Computer</span>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-md px-1.5 py-0.5 bg-(--tint-4) text-(--text-secondary) cursor-pointer hover:bg-(--tint-6) transition-colors motion-reduce:transition-none">
+          <div className="transition-colors motion-reduce:transition-none flex items-center gap-1.5 rounded-md px-1.5 py-0.5 bg-(--tint-4) text-(--text-secondary) cursor-pointer hover:bg-(--tint-6)">
             <HugeiconsIcon icon={Folder01Icon} size={13} strokeWidth={1.8} />
             <span>kanban-collab</span>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-md px-1.5 py-0.5 bg-(--tint-4) text-(--text-secondary) cursor-pointer hover:bg-(--tint-6) transition-colors motion-reduce:transition-none">
+          <div className="transition-colors motion-reduce:transition-none flex items-center gap-1.5 rounded-md px-1.5 py-0.5 bg-(--tint-4) text-(--text-secondary) cursor-pointer hover:bg-(--tint-6)">
             <HugeiconsIcon icon={GitBranchIcon} size={13} strokeWidth={1.8} />
             <span>shell/one-writer</span>
           </div>
@@ -113,7 +113,7 @@ export default function AntigravityComposer({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              className="flex size-7 items-center justify-center rounded-lg text-(--text-muted) transition-colors hover:bg-(--tint-4) hover:text-(--text-primary) motion-reduce:transition-none"
+              className="transition-colors motion-reduce:transition-none flex size-7 items-center justify-center rounded-lg text-(--text-muted) hover:bg-(--tint-4) hover:text-(--text-primary)"
               title="Add Context / Attachment"
             >
               <HugeiconsIcon icon={Add01Icon} size={16} strokeWidth={1.8} />
@@ -124,7 +124,7 @@ export default function AntigravityComposer({
               <button
                 type="button"
                 onClick={() => setShowModels((prev) => !prev)}
-                className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium text-(--text-secondary) transition-colors hover:bg-(--tint-4) hover:text-(--text-primary) motion-reduce:transition-none"
+                className="transition-colors motion-reduce:transition-none flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium text-(--text-secondary) hover:bg-(--tint-4) hover:text-(--text-primary)"
               >
                 <HugeiconsIcon
                   icon={SparklesIcon}
@@ -146,7 +146,7 @@ export default function AntigravityComposer({
                         setModel(m);
                         setShowModels(false);
                       }}
-                      className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[12px] text-(--text-secondary) hover:bg-(--tint-4) hover:text-(--text-primary) transition-colors motion-reduce:transition-none"
+                      className="transition-colors motion-reduce:transition-none flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[12px] text-(--text-secondary) hover:bg-(--tint-4) hover:text-(--text-primary)"
                     >
                       <span>{m}</span>
                       {m === model && (
@@ -163,7 +163,7 @@ export default function AntigravityComposer({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="flex size-7 items-center justify-center rounded-lg text-(--text-muted) transition-colors hover:bg-(--tint-4) hover:text-(--text-primary) motion-reduce:transition-none"
+              className="transition-colors motion-reduce:transition-none flex size-7 items-center justify-center rounded-lg text-(--text-muted) hover:bg-(--tint-4) hover:text-(--text-primary)"
               title="Voice Input"
             >
               <HugeiconsIcon icon={Mic01Icon} size={16} strokeWidth={1.8} />
@@ -173,7 +173,7 @@ export default function AntigravityComposer({
               type="button"
               onClick={handleSend}
               disabled={!text.trim()}
-              className="flex size-7 items-center justify-center rounded-full bg-(--link) text-white transition-opacity hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed motion-reduce:transition-none cursor-pointer"
+              className="transition-opacity motion-reduce:transition-none flex size-7 items-center justify-center rounded-full bg-(--link) text-white hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
               title="Send Message (Enter)"
             >
               <HugeiconsIcon icon={ArrowUp01Icon} size={16} strokeWidth={2.2} />

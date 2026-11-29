@@ -17,6 +17,7 @@ import PanelHeader from "@/components/layout/PanelHeader";
 import SidecarHeader, { type SidecarTab } from "./SidecarHeader";
 import SidecarReviewTab from "./SidecarReviewTab";
 import SidecarSwarmTab from "./SidecarSwarmTab";
+import SidecarTasksTab from "./SidecarTasksTab";
 
 interface RightPanelProps {
   /** What the app rail reserves, so this column can touch it but never cover it. */
@@ -64,7 +65,7 @@ export default function RightPanel({
 
   const [dragging, setDragging] = useState(false);
   const [moving, setMoving] = useState(false);
-  const [activeTab, setActiveTab] = useState<SidecarTab>("review");
+  const [activeTab, setActiveTab] = useState<SidecarTab>("tasks");
 
   const startX = useRef(0);
   const startWidth = useRef(0);
@@ -322,7 +323,8 @@ export default function RightPanel({
       )}
 
       {/* Main Tab Content */}
-      <div className="min-h-0 flex-1 overflow-hidden">
+      <div className="min-h-0 flex-1 flex flex-col overflow-y-auto">
+        {activeTab === "tasks" && <SidecarTasksTab />}
         {activeTab === "review" && <SidecarReviewTab />}
         {activeTab === "swarm" && <SidecarSwarmTab />}
         {activeTab === "code" && (
