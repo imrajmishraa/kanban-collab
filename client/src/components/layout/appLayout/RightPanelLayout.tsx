@@ -43,10 +43,11 @@ export default function RightPanelLayout() {
       <Panel
         id="right"
         defaultSize={initial.column}
-        minSize={0}
-        maxSize="100%"
+        minSize={SHELL.right.min}
+        maxSize={SHELL.right.max}
         collapsible
         collapsedSize={0}
+        collapsedThreshold={SHELL.slop}
         groupResizeBehavior="preserve-pixel-size"
         /* 0 is the closed state, so a drag can still close the column. */
         snapSizes={[SHELL.right.min, SHELL.right.default, SHELL.right.max]}

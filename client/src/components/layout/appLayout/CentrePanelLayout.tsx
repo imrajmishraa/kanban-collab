@@ -5,6 +5,7 @@ import { Panel } from "react-resizable-panels";
 
 import DashboardNavbar from "@/components/sidebar/DashboardNavbar";
 import { useAppConfig } from "@/stores/appConfig";
+import { SHELL } from "@/lib/shellLayout";
 
 /**
  * The board's column: the bar, the page, and where the reader left it.
@@ -37,7 +38,7 @@ export default function CentrePanelLayout({
   return (
     <Panel
       id="centre"
-      minSize={0}
+      minSize={SHELL.centre.min}
       maxSize="100%"
       collapsible
       collapsedSize={0}

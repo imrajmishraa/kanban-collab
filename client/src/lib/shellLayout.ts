@@ -17,6 +17,8 @@ export const SHELL = {
   centre: { min: 420 },
   /** `max` is the *soft* maximum: what a normal (non-full-width) drag keeps. */
   right: { min: 320, max: 600, default: 420 },
+  /** Handed to the library as `collapsedThreshold`, and read by `settleDrag`. */
+  slop: 32,
 } as const;
 
 export type ShellConfig = typeof SHELL;

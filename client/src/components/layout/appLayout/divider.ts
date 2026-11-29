@@ -24,24 +24,26 @@ export function dividerClass(open: boolean): string {
     /* rest */
     "bg-(--hairline)",
     "transition-colors duration-150 motion-reduce:transition-none",
-    /* the line: hairline at rest, strong when the pointer or the keyboard is on it */
-    "hover:bg-(--hairline-strong)",
+    /* the line: hairline at rest, strong when the pointer or the keyboard is on it.
+       `data-separator` is the library's own state — `hover` and `active` — so the
+       divider follows the drag it is actually in, not a flag we keep beside it. */
+    "data-[separator=hover]:bg-(--hairline-strong)",
+    "data-[separator=active]:bg-(--hairline-strong)",
     "focus-visible:bg-(--hairline-strong)",
-    "group-data-[resizing=true]:bg-(--hairline-strong)",
     /* the sharp 2px line that fades at both ends */
     "after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] after:-translate-x-1/2",
     "after:bg-gradient-to-b after:from-transparent after:via-(--hairline-strong) after:to-transparent",
     "after:opacity-0 after:transition-opacity after:duration-150",
     "motion-reduce:after:transition-none",
-    "hover:after:opacity-100",
+    "data-[separator=hover]:after:opacity-100",
+    "data-[separator=active]:after:opacity-100",
     "focus-visible:after:opacity-100",
-    "group-data-[resizing=true]:after:opacity-100",
     /* the glow: wider, blurred, behind the line — selected only */
     "before:absolute before:inset-y-0 before:left-1/2 before:w-[7px] before:-translate-x-1/2",
     "before:bg-gradient-to-b before:from-transparent before:via-(--hairline-strong) before:to-transparent",
     "before:opacity-0 before:blur-[2px] before:transition-opacity before:duration-150",
     "motion-reduce:before:transition-none",
+    "data-[separator=active]:before:opacity-60",
     "focus-visible:before:opacity-60",
-    "group-data-[resizing=true]:before:opacity-60",
   ].join(" ");
 }

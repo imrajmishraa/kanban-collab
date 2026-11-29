@@ -247,6 +247,21 @@ Check for these before you call something done.
 - Keyboard shortcuts go through **one** registration. Search for the key before
   binding it.
 - Change layout behaviour → change [`DESIGN.md`](DESIGN.md) in the same PR.
+- **The shell is the library's.** The three panes are
+  `react-resizable-panels` v4 (`Group`, `Panel`, `Separator`) and nothing in
+  `client/src/` drags a divider by hand. Use what it gives rather than keeping a
+  second copy of it: `data-separator` (`inactive` / `hover` / `active` /
+  `disabled`) for a divider's state, `resizeTargetMinimumSize` for the hit area,
+  `snapSizes` + `snapBehavior` for the stops, `groupResizeBehavior` for whether a
+  pane keeps its pixels, `useIsResizing()` for "is a sash moving", `useGroupRef`
+  for the imperative write. Read the v4 docs before adding a rule of our own, and
+  prefer a prop to a helper.
+- **What the library cannot know stays in the model.** Three rail modes
+  (`collapsed` / `expanded` / `hidden`) and a preview that is a flag rather than a
+  mode are product decisions, not geometry; they live in `lib/shellLayout.ts` and
+  `stores/appConfig`, and the shell writes the library's layout from them. One
+  writer: `computeLayouts` → `setLayout()`, and `onLayoutChanged` with
+  `meta.isUserInteraction` as the only reader.
 - **Motion and shadows.** Every UI change runs `npm run lint:motion` in `client/`
   and reads the `transitions.dev` review pass. The numbers are `DESIGN.md` →
   *Motion principles*: 300ms ceiling, the three named exceptions, no shadows,
