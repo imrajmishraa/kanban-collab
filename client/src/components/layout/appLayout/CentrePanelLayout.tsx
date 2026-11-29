@@ -41,6 +41,8 @@ export default function CentrePanelLayout({
       maxSize="100%"
       collapsible
       collapsedSize={0}
+      /* The one panel that keeps the default `preserve-relative-size`: the board is
+         the remainder, and a group must contain at least one such panel. */
       className="min-w-0"
     >
       <main

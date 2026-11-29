@@ -234,6 +234,18 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
             groupRef={groupRef}
             onLayoutChange={onLayoutChange}
             onLayoutChanged={onLayoutChanged}
+            /*
+             * The hit target, not the line: the divider is 1px wide and the grab
+             * area was 8px of pseudo-element. The library's own minimum is the
+             * right place for this — it knows about coarse pointers, and Apple's
+             * guidance is 27px on a desktop and 37px on touch.
+             */
+            resizeTargetMinimumSize={{ fine: 16, coarse: 28 }}
+            /* `snapBehavior` / `snapSizes` are in 4.27; this build is 4.24, so the
+               magnetic stops are still the model's business (see `settleDrag`). */
+            /* We set the cursor inline, because `base.css` sets `cursor: pointer`
+               unlayered and beats every utility class. */
+            disableCursor
           >
             <LeftPanelLayout />
             <CentrePanelLayout>{children}</CentrePanelLayout>

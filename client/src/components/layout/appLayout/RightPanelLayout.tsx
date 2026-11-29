@@ -47,6 +47,7 @@ export default function RightPanelLayout() {
         maxSize="100%"
         collapsible
         collapsedSize={0}
+        groupResizeBehavior="preserve-pixel-size"
         className="min-w-0 overflow-hidden"
       >
         {open ? (

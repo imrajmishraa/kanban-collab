@@ -37,6 +37,9 @@ export default function LeftPanelLayout() {
         maxSize={SHELL.left.max}
         collapsible
         collapsedSize={0}
+        /* Pixels, because the model is in pixels: a rail at 280 stays 280 when the
+           window grows, instead of scaling with the group. */
+        groupResizeBehavior="preserve-pixel-size"
         className="min-w-0 overflow-hidden"
       >
         {open && !previewing ? (
