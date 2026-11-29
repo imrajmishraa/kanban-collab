@@ -88,13 +88,20 @@ export const readyz = asyncHandler(async (_req, res) => {
     httpLogger.warn({ checks }, "Readiness probe failed.");
   }
 
-  return res.status(statusCode).json(
-    new ApiResponse(statusCode, allUp ? "Ready." : "Not ready.", {
+  /* Not `ApiResponse`: it refuses a status of 400 or above, and a readiness
+     failure *is* a 503. Built by hand with the same keys, so a consumer reads
+     the same envelope either way — the only difference is the status code, which
+     is the whole point of the endpoint. */
+  return res.status(statusCode).json({
+    statusCode,
+    success: allUp,
+    message: allUp ? "Ready." : "Not ready.",
+    data: {
       status: allUp ? "UP" : "DOWN",
       timestamp: new Date().toISOString(),
       uptimeSeconds: Math.floor(process.uptime()),
       env: ENV.NODE_ENV,
       checks,
-    }),
-  );
+    },
+  });
 });
