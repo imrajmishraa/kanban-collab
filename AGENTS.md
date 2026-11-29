@@ -270,7 +270,7 @@ which one wins when two disagree is in
 | Skill | Use when | Does not apply to |
 |---|---|---|
 | `frontend-design` | planning a new surface: write the plan, critique it against the brief, then build | picking a new palette or type for the app |
-| `web-artifacts-builder` | a multi-screen **prototype**; port, never paste (`docs/component-creation.md` §2) | a single component; anything committed under `client/src/` |
+| `web-artifacts-builder` | a multi-screen **prototype**; port, never paste (`docs/component-creation.md` §3) | a single component; anything committed under `client/src/` |
 | `prototype` | throwaway code that answers one design question — a state model, a layout — before it is built for real | anything that ships: a prototype that reaches `client/src/` was not a prototype |
 | `theme-factory` | a throwaway artifact, on request | the app (two themes, in `DESIGN.md`) |
 | `stageshow` | marketing and docs illustrations of the product | app code |
@@ -324,6 +324,40 @@ which one wins when two disagree is in
 
 Motion follows `DESIGN.md` → *Motion principles* (ten principles, at most two per
 component).
+
+### External Skills Discovery and Execution Policy
+
+Mandatory, for every task. A skill is not permission — it is guidance that sits
+below every rule in this file (§5 of the ladder in
+[`docs/agents/skill-selection.md`](docs/agents/skill-selection.md)).
+
+1. **Look before you build.** Read the registry
+   ([`docs/agents/skill-registry.md`](docs/agents/skill-registry.md)) and find the
+   primary skill for the task. One primary, not five.
+2. **Check whether it is installed.** `ls ~/.claude/skills/<name>/` — or whatever
+   directory the environment uses.
+3. **Installed?** Read its `SKILL.md` in full before the first edit. Not the
+   description, not this table.
+4. **Not installed?** Read it from the source the registry links to —
+   `https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<path>/SKILL.md`.
+   The registry row carries the repository, the exact path and the install
+   command; do not guess any of the three.
+5. **Install only when the work needs it**, and only with the command in the
+   registry row. Never install a collection to get one skill, and never overwrite
+   a local skill without asking.
+6. **GitHub unreachable?** Say so in the report and continue without it. Do not
+   describe a skill you could not open as if you had read it — the registry's
+   `Unverified` status exists for exactly this.
+7. **The repository wins.** `DESIGN.md`, `docs/constraints.md`,
+   `docs/change-rules.md`, `docs/component-creation.md`, this file, then the
+   existing architecture, then the skill.
+8. **Report it.** Which skill was used, which was skipped and why, which was
+   unavailable — the format at the end of §7. A skill used without a row here is
+   a tool nobody agreed to: add the row in the same change.
+
+Search: `https://www.skills.sh/?q=<skill-name>` lists most of them. It is a
+search, not a source — the row's own repository is the authority, and a skill
+found there still has to be read before it is claimed.
 
 If a skill from this list applies and you did not use it, say so in the report,
 one line each: **skill · not used · why** (`no network`, `not applicable`,

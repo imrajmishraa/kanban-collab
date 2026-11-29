@@ -11,6 +11,26 @@ read from `~/.claude/skills/<name>/`, a row in `AGENTS.md` §7 with the case it 
 not be used for, a row in [`skill-registry.md`](skill-registry.md), and
 `node scripts/check-agents-skills.mjs --strict` passing.
 
+## Finding one
+
+`https://www.skills.sh/?q=<skill-name>` indexes most of the published skills. It
+is a **search**, not a source: the row it returns points at a repository, and that
+repository's `skills/<name>/SKILL.md` is what you read. A skill that the index does
+not carry is not therefore absent — check the repository's own `skills/` folder
+before concluding it does not exist.
+
+Reading a skill you have not installed:
+
+```bash
+curl -sL https://raw.githubusercontent.com/<owner>/<repo>/<branch>/skills/<name>/SKILL.md
+```
+
+The branch matters: `main` is the default here, `master` on some repositories, and
+a wrong branch returns a 404 that reads like "the skill is gone". Take the branch
+from the repository page, not from memory. `docs/agents/skill-registry.md` records
+the exact `blob/…` URL each verified skill was read from — start there, because
+that URL has been checked.
+
 ## Install commands
 
 Each was checked against the repository it names — the skill directory exists at

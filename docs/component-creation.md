@@ -45,7 +45,43 @@ Say so before the first edit.
 
 ---
 
-## 2. Artifact builders
+## 2. Adding a stylesheet
+
+The styles folder is a set of files with one job each, and a new one is the last
+resort, not the first move.
+
+| File | Holds |
+|---|---|
+| `styles/tokens.css` | the palette and the scales, dark on `:root` |
+| `styles/theme.css` | the same values for `.light-theme`, plus the `@theme` block |
+| `styles/base.css` | element defaults: selection, scrollbars, focus |
+| `styles/components.css` | the shared recipes: `.m-btn`, hairlines, panels |
+| `styles/marketing-prose.css` | the prose registers the public pages are set in |
+| `styles/docs-prose.css` | the docs reading column |
+| `styles/vendor.css` | third-party rules that cannot live in a package |
+| `motion/polishing.css` | the motion scale — durations, easings, distances |
+
+1. **Look first.** Read the table above and open the file whose job matches. A
+   button variant belongs in `components.css`; a new token in `tokens.css` **and**
+   `.light-theme`; a motion number in `motion/polishing.css`.
+2. **Append, do not fork.** If a file already holds that kind of rule, add to it.
+   A second file for the same job is how two buttons end up with two radii.
+3. **Only then create one** — `styles/<what-it-holds>.css`, kebab-case, named for
+   its contents and never for the change that added it (`panel.css`, not
+   `new.css`, `fixes.css`, `styles2.css`). It needs a header comment saying what
+   it holds and why it is not in an existing file, and one `@import` in
+   `src/index.css`, **after** `tokens.css`/`theme.css` (it may read their
+   variables) and in the order the cascade needs.
+4. **Not in `styles/` if it is not a palette or a component.** `src/design/tokens.test.ts`
+   reads every `--token` in `styles/*.css` as a palette token that `DESIGN.md`
+   must document; motion tokens are not colours, which is why the motion scale
+   lives in `motion/`.
+5. **Colour comes from `tokens.css`.** A hex in a stylesheet is the same
+   violation as a raw utility in a component — `lint:colors` reads `.css` too.
+
+---
+
+## 3. Artifact builders
 
 ### What `web-artifacts-builder` is
 
