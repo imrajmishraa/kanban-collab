@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 
-import { usePanelState } from "@/stores/panelState";
+import { useAppConfig } from "@/stores/appConfig";
 import PanelHeader from "@/components/layout/PanelHeader";
 import { useSheetDismiss } from "@/components/layout/useSheetDismiss";
 import {
@@ -41,19 +41,23 @@ export default function RightPanel({
   onResizeStart,
   onResizeEnd,
 }: RightPanelProps) {
-  const mode = usePanelState((state) => state.rightPanel.mode);
-  const width = usePanelState((state) => state.rightPanel.width);
-  const setWidth = usePanelState((state) => state.rightPanel.setWidth);
-  const setMode = usePanelState((state) => state.rightPanel.setMode);
-  const level = usePanelState((state) => state.rightPanel.level);
-  const setLevel = usePanelState((state) => state.rightPanel.setLevel);
-  const toggleLevel = usePanelState((state) => state.rightPanel.toggleLevel);
+  const mode = useAppConfig((state) => state.layout.main.right.mode);
+  const width = useAppConfig((state) => state.layout.main.right.width);
+  const setWidth = useAppConfig((state) => state.layout.main.right.setWidth);
+  const setMode = useAppConfig((state) => state.layout.main.right.setMode);
+  const level = useAppConfig((state) => state.layout.main.right.level);
+  const setLevel = useAppConfig((state) => state.layout.main.right.setLevel);
+  const toggleLevel = useAppConfig(
+    (state) => state.layout.main.right.toggleLevel,
+  );
 
   const [viewport, setViewport] = useState(() =>
     typeof window === "undefined" ? 1440 : window.innerWidth,
   );
   /* The rail is pushed by this drag, so the column needs its setter. */
-  const railSetWidth = usePanelState((state) => state.leftPanel.setWidth);
+  const railSetWidth = useAppConfig(
+    (state) => state.appearance.sidebar.setWidth,
+  );
 
   const [dragging, setDragging] = useState(false);
   const [moving, setMoving] = useState(false);

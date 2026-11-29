@@ -11,18 +11,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const setModeSpy = vi.fn();
 
-/* One store, three slices: `readShellState` reads the rail's and the column's. */
-vi.mock("@/stores/panelState", () => ({
-  usePanelState: {
+/* One store, two areas: `readShellState` reads the rail's and the column's. */
+vi.mock("@/stores/appConfig", () => ({
+  useAppConfig: {
     getState: () => ({
-      leftPanel: { mode: "hidden", hovering: true, width: 288 },
-      centrePanel: { scrollTop: 0 },
-      rightPanel: { mode: "panel", width: 400, level: "normal" },
+      appearance: { sidebar: { mode: "hidden", hovering: true, width: 288 } },
+      layout: {
+        main: {
+          centre: { scrollTop: 0 },
+          right: { mode: "panel", width: 400, level: "normal" },
+        },
+      },
     }),
   },
 }));
 
-import { usePanelState } from "@/stores/panelState";
+import { useAppConfig } from "@/stores/appConfig";
 import { readShellState } from "./layoutShellStore";
 
 beforeEach(() => setModeSpy.mockClear());
@@ -30,13 +34,17 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("readShellState", () => {
   it("does not read a preview as an open rail", () => {
-    const store = usePanelState as unknown as {
-      getState: () => { leftPanel: { mode: string; hovering: boolean } };
+    const store = useAppConfig as unknown as {
+      getState: () => {
+        appearance: { sidebar: { mode: string; hovering: boolean } };
+      };
     };
     const original = store.getState;
     store.getState = () => ({
-      leftPanel: { mode: "hidden", hovering: true },
-      rightPanel: { mode: "panel", width: 400 },
+      appearance: { sidebar: { mode: "hidden", hovering: true } },
+      layout: {
+        main: { right: { mode: "panel", width: 400, level: "normal" } },
+      },
     });
 
     expect(readShellState().railOpen).toBe(false);
@@ -45,15 +53,19 @@ describe("readShellState", () => {
   });
 
   it("still reads open and collapsed as open", () => {
-    const store = usePanelState as unknown as {
-      getState: () => { leftPanel: { mode: string; hovering?: boolean } };
+    const store = useAppConfig as unknown as {
+      getState: () => {
+        appearance: { sidebar: { mode: string; hovering?: boolean } };
+      };
     };
     const original = store.getState;
 
     for (const mode of ["expanded", "collapsed"]) {
       store.getState = () => ({
-        leftPanel: { mode },
-        rightPanel: { mode: "panel", width: 400 },
+        appearance: { sidebar: { mode } },
+        layout: {
+          main: { right: { mode: "panel", width: 400, level: "normal" } },
+        },
       });
       expect(readShellState().railOpen).toBe(true);
     }

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-import { usePanelState } from "@/stores/panelState";
+import { useAppConfig } from "@/stores/appConfig";
 import {
   collapseRail as collapseRailCommand,
   toggleColumn as toggleColumnCommand,
@@ -48,8 +48,8 @@ const measured = (groupPx: number): number =>
 
 /** What the reader chose, read out of the two stores that own it. */
 export function readShellState(): ShellState {
-  const rail = usePanelState.getState().leftPanel;
-  const panel = usePanelState.getState().rightPanel;
+  const rail = useAppConfig.getState().appearance.sidebar;
+  const panel = useAppConfig.getState().layout.main.right;
 
   return {
     railOpen: rail.mode !== "hidden",
@@ -68,8 +68,8 @@ export function readShellState(): ShellState {
  * this writes exactly that.
  */
 export function commitShell(patch: Partial<ShellState>): void {
-  const rail = usePanelState.getState().leftPanel;
-  const panel = usePanelState.getState().rightPanel;
+  const rail = useAppConfig.getState().appearance.sidebar;
+  const panel = useAppConfig.getState().layout.main.right;
 
   if (patch.railOpen === false) rail.setMode("hidden");
   else if (patch.railCollapsed === true) rail.setMode("collapsed");

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { usePanelState } from "@/stores/panelState";
+import { useAppConfig } from "@/stores/appConfig";
 import { useShellFlag } from "@/layouts/useShellFlag";
 import { computeRail, RAIL, type RailLayout } from "@/lib/railMetrics";
 
@@ -15,10 +15,10 @@ const PANEL_RAIL_LIMIT = 320;
  * rather than in both, where the two would drift.
  */
 export function useRailLayout(): RailLayout {
-  const mode = usePanelState((state) => state.leftPanel.mode);
-  const width = usePanelState((state) => state.leftPanel.width);
-  const hovering = usePanelState((state) => state.leftPanel.hovering);
-  const resizing = usePanelState((state) => state.leftPanel.resizing);
+  const mode = useAppConfig((state) => state.appearance.sidebar.mode);
+  const width = useAppConfig((state) => state.appearance.sidebar.width);
+  const hovering = useAppConfig((state) => state.appearance.sidebar.hovering);
+  const resizing = useAppConfig((state) => state.appearance.sidebar.resizing);
   const viewportWidth = useViewportWidth();
 
   /*
@@ -29,7 +29,9 @@ export function useRailLayout(): RailLayout {
    * it starts at MIN — the default width would take the space straight back, so the column
    * would shrink by itself and read as a bug.
    */
-  const panelOpen = usePanelState((state) => state.rightPanel.mode !== "off");
+  const panelOpen = useAppConfig(
+    (state) => state.layout.main.right.mode !== "off",
+  );
 
   /* With the shell on, the model owns visibility and widths: its `computeLayout`
      decides fit, and `settleDrag` restores what a drag disturbed. These two rules
@@ -40,7 +42,7 @@ export function useRailLayout(): RailLayout {
   useEffect(() => {
     if (shellOwnsRail || !panelOpen) return;
 
-    const rail = usePanelState.getState().leftPanel;
+    const rail = useAppConfig.getState().appearance.sidebar;
     /* D3: above the icon rail's *default* is the rule — 320, not 288. A rail sitting at the
        default is already the width the board was designed around; anything wider is what
        leaves the board a sliver. */
@@ -62,7 +64,7 @@ export function useRailLayout(): RailLayout {
     if (shellOwnsRail || !panelOpen || mode !== "expanded") return;
     if (came !== "hidden" && came !== "collapsed") return;
 
-    const rail = usePanelState.getState().leftPanel;
+    const rail = useAppConfig.getState().appearance.sidebar;
     if (rail.width > RAIL.MIN) rail.setWidth(RAIL.MIN);
   }, [mode, panelOpen, shellOwnsRail]);
 

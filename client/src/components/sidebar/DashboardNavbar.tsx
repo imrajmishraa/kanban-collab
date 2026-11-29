@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { WorkspaceSelector } from "@/features/dashboard";
 import { useNotifications } from "@/features/dashboard";
 import { useActiveWorkspace } from "@/stores/activeWorkspace";
-import { usePanelState } from "@/stores/panelState";
+import { useAppConfig } from "@/stores/appConfig";
 import { scheduleEnd, startPreview } from "@/layouts/railPreview";
 import { NavbarSearchIcon, NotificationsButton } from "@/features/dashboard";
 import { NotificationsPanel } from "@/features/dashboard";
@@ -32,9 +32,9 @@ export default function DashboardNavbar({
   const bellRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const setMode = usePanelState((state) => state.leftPanel.setMode);
+  const setMode = useAppConfig((state) => state.appearance.sidebar.setMode);
 
-  const sidebarMode = usePanelState((s) => s.leftPanel.mode);
+  const sidebarMode = useAppConfig((s) => s.appearance.sidebar.mode);
 
   /* The overview is not scoped to one workspace, so the switcher reads
      "All Workspaces" there and reverts to the active name elsewhere. */
@@ -59,8 +59,10 @@ export default function DashboardNavbar({
   /* The right column's only affordance, on screen in both states — a toggle that
      only appears while the panel is closed makes people hunt for it. */
   const rightPanelOpen =
-    usePanelState((state) => state.rightPanel.mode) !== "off";
-  const toggleRightPanel = usePanelState((state) => state.rightPanel.toggle);
+    useAppConfig((state) => state.layout.main.right.mode) !== "off";
+  const toggleRightPanel = useAppConfig(
+    (state) => state.layout.main.right.toggle,
+  );
   /*
    * Full width: the column takes everything the rail leaves, so the board — and
    * this bar, which lives in the board's column — has no width to sit in. It used
@@ -68,7 +70,7 @@ export default function DashboardNavbar({
    * the column. There is nothing to put a bar over, so there is no bar.
    */
   const fullWidth =
-    usePanelState((state) => state.rightPanel.level) === "remaining";
+    useAppConfig((state) => state.layout.main.right.level) === "remaining";
 
   /*
    * With nothing selected there is no workspace to scope the breadcrumb to, so

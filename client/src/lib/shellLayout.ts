@@ -211,9 +211,6 @@ export function settleDrag(
 ): Partial<ShellState> {
   if (!edge || !(groupPx > 0)) return {};
 
-  /* Sub-pixel slack: percentages round-trip through floats. */
-  const EPS = 0.5;
-
   /*
    * How far past a floor a release may land and still mean "the floor".
    *
@@ -229,18 +226,12 @@ export function settleDrag(
   if (edge === "left") {
     const rail = px("leftPanel");
 
-    /* Dragged to nothing: that is the reader hiding it. The width they had
-       before stays stored, so reopening gives it back (F1). */
-    if (rail <= EPS) return { railOpen: false, railCollapsed: false };
-
-    /* Under the floor is a hide, not a half-open rail and not the icon strip:
-       the strip is a command's business (`toggleRail`, the mode menu), and a
-       drag that goes under the floor has said what it wants. No slop here — the
-       floor is the wall, and one pixel under it is one pixel past it. */
-    if (rail < c.left.min) {
-      return { railOpen: false, railCollapsed: false };
-    }
-
+    /*
+     * A drag never hides the rail. It stops at the floor and stays open — hiding is
+     * a command's business (⌘B, the mode menu, the navbar's rail button), because a
+     * gesture that runs out of room is not the same as a reader asking for the rail
+     * to go away. Under the floor, the release means the floor.
+     */
     return {
       railOpen: true,
       railCollapsed: false,
@@ -251,8 +242,10 @@ export function settleDrag(
   const column = px("rightPanel");
   const centre = px("centreLayout");
 
+  /* The same rule on the other side: the column stops at its floor, it does not
+     close itself. Closing is ⌘J's job. */
   if (column < c.right.min - SLOP) {
-    return { columnOpen: false, fullWidth: false };
+    return { columnOpen: true, fullWidth: false, columnPx: c.right.min };
   }
 
   /* The board was pushed below its floor, which a collapsible pane does by

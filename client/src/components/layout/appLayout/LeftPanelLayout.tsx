@@ -1,7 +1,7 @@
 import { Panel, Separator } from "react-resizable-panels";
 
 import DashboardSidebar from "@/components/sidebar/DashboardSidebar";
-import { usePanelState } from "@/stores/panelState";
+import { useAppConfig } from "@/stores/appConfig";
 import { SHELL } from "@/lib/shellLayout";
 import { scheduleEnd, startPreview } from "@/layouts/railPreview";
 
@@ -19,9 +19,9 @@ import { usePaneChrome } from "./PaneChromeContext";
 export default function LeftPanelLayout() {
   const { initial, separatorProps, setResizing } = usePaneChrome();
 
-  const mode = usePanelState((s) => s.leftPanel.mode);
-  const hovering = usePanelState((s) => s.leftPanel.hovering);
-  const setMode = usePanelState((s) => s.leftPanel.setMode);
+  const mode = useAppConfig((s) => s.appearance.sidebar.mode);
+  const hovering = useAppConfig((s) => s.appearance.sidebar.hovering);
+  const setMode = useAppConfig((s) => s.appearance.sidebar.setMode);
 
   const open = mode !== "hidden";
   const collapsed = mode === "collapsed";
@@ -40,6 +40,12 @@ export default function LeftPanelLayout() {
         /* Pixels, because the model is in pixels: a rail at 280 stays 280 when the
            window grows, instead of scaling with the group. */
         groupResizeBehavior="preserve-pixel-size"
+        /*
+         * The stops a drag lands on: off the page, the floor, the default, the
+         * ceiling. 0 is in the list on purpose — without it a release under the
+         * floor would snap up to 220 and the rail could never be dragged away.
+         */
+        snapSizes={[SHELL.left.min, SHELL.left.default, SHELL.left.max]}
         className="min-w-0 overflow-hidden"
       >
         {open && !previewing ? (
@@ -68,13 +74,13 @@ export default function LeftPanelLayout() {
           setResizing(true);
         }}
         onPointerUp={() => setResizing(false)}
-        className={dividerClass(open, false)}
+        className={dividerClass(open)}
         /* Inline: `base.css` sets `cursor: pointer` unlayered, and unlayered CSS
            beats every Tailwind `@layer utilities` class. */
         style={{ cursor: open ? "col-resize" : undefined }}
         aria-label="Resize the rail"
         aria-controls="leftPanel"
-        aria-valuenow={usePanelState.getState().leftPanel.width}
+        aria-valuenow={useAppConfig.getState().appearance.sidebar.width}
         aria-valuemin={collapsed ? SHELL.left.collapsed : SHELL.left.min}
         aria-valuemax={SHELL.left.max}
         disabled={!open}

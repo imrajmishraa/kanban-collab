@@ -18,7 +18,7 @@ import { useBoards, boardKeys, BOARDS_LIST_LIMIT } from "@/hooks/useBoards";
 import { useActiveWorkspace } from "@/stores/activeWorkspace";
 import { cn } from "@/lib/cn";
 import { RAIL, useRailLayout } from "@/features/dashboard";
-import { usePanelState } from "@/stores/panelState";
+import { useAppConfig } from "@/stores/appConfig";
 import RailResizeHandle from "./RailResizeHandle";
 import { useAuth } from "@/hooks/useAuth";
 import { boardApi } from "@/features/boards";
@@ -49,23 +49,31 @@ export default function DashboardSidebar({
   embedded = false,
 }: DashboardSidebarProps) {
   const { user, logout } = useAuth();
-  const { boardsOpen, toggleBoards, openBoards } = usePanelState(
-    (s) => s.leftPanel,
+  const { boardsOpen, toggleBoards, openBoards } = useAppConfig(
+    (s) => s.appearance.sidebar,
   );
   const queryClient = useQueryClient();
 
   /* Hover mode: the rail stays narrow and opens over the page while the
      pointer is inside it. */
-  const mode = usePanelState((state) => state.leftPanel.mode);
-  const setHovering = usePanelState((state) => state.leftPanel.setHovering);
-  const setWidth = usePanelState((state) => state.leftPanel.setWidth);
+  const mode = useAppConfig((state) => state.appearance.sidebar.mode);
+  const setHovering = useAppConfig(
+    (state) => state.appearance.sidebar.setHovering,
+  );
+  const setWidth = useAppConfig((state) => state.appearance.sidebar.setWidth);
 
   /* The column, if it is on screen: its width is what the rail's drag pays out of. */
-  const panelOpen = usePanelState((state) => state.rightPanel.mode !== "off");
-  const panelWidth = usePanelState((state) => state.rightPanel.width);
-  const setPanelWidth = usePanelState((state) => state.rightPanel.setWidth);
-  const hide = usePanelState((state) => state.leftPanel.hide);
-  const setResizing = usePanelState((state) => state.leftPanel.setResizing);
+  const panelOpen = useAppConfig(
+    (state) => state.layout.main.right.mode !== "off",
+  );
+  const panelWidth = useAppConfig((state) => state.layout.main.right.width);
+  const setPanelWidth = useAppConfig(
+    (state) => state.layout.main.right.setWidth,
+  );
+  const hide = useAppConfig((state) => state.appearance.sidebar.hide);
+  const setResizing = useAppConfig(
+    (state) => state.appearance.sidebar.setResizing,
+  );
 
   /* One computation decides the width; `AppLayout` reads the same one so the
      page reserves exactly what the rail takes. */
@@ -85,7 +93,7 @@ export default function DashboardSidebar({
   /* Expanded over the page rather than beside it: that is the only case where
      the rail needs to read as a layer. */
   const floating = layout.hoverOpen;
-  const hovering = usePanelState((state) => state.leftPanel.hovering);
+  const hovering = useAppConfig((state) => state.appearance.sidebar.hovering);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 

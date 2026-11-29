@@ -30,54 +30,75 @@ vi.mock("react-router-dom", async (importOriginal) => {
  * A real store: the hover path goes through `railPreview.ts`, which reads and
  * writes the sidebar state (`getState`), so a plain selector stub would throw.
  */
-vi.mock("@/stores/panelState", async () => {
+vi.mock("@/stores/appConfig", async () => {
   const { createStore } = await import("zustand/vanilla");
   const { useSyncExternalStore } = await import("react");
 
-  /* One store, three slices; the bar reads the rail's mode and the column's mode. */
+  /* One store, two areas: `appearance` (the rail) and `layout.main` (the column). */
   const store = createStore<{
-    leftPanel: {
-      mode: "collapsed" | "expanded" | "hidden";
-      hovering: boolean;
-      width: number;
-      setMode: (mode: "collapsed" | "expanded" | "hidden") => void;
-      setHovering: (hovering: boolean) => void;
-      openFromPreview: () => void;
-      peek: () => void;
-      unpeek: () => void;
+    appearance: {
+      sidebar: {
+        mode: "collapsed" | "expanded" | "hidden";
+        hovering: boolean;
+        width: number;
+        setMode: (mode: "collapsed" | "expanded" | "hidden") => void;
+        setHovering: (hovering: boolean) => void;
+        openFromPreview: () => void;
+        peek: () => void;
+        unpeek: () => void;
+      };
+      fonts: { interfaceFont: string; systemFont: boolean };
+      theme: { mode: string; theme: string };
     };
-    centrePanel: { scrollTop: number };
-    rightPanel: {
-      mode: "off" | "panel";
-      level: string;
-      width: number;
-      toggle: () => void;
+    layout: {
+      main: {
+        centre: { scrollTop: number };
+        right: {
+          mode: "off" | "panel";
+          level: string;
+          width: number;
+          toggle: () => void;
+        };
+      };
     };
-  }>()((set) => ({
-    leftPanel: {
-      mode: "hidden",
-      hovering: false,
-      width: 288,
-      setMode: (mode) => set((s) => ({ leftPanel: { ...s.leftPanel, mode } })),
-      setHovering: (hovering) =>
-        set((s) => ({ leftPanel: { ...s.leftPanel, hovering } })),
-      openFromPreview: () =>
-        set((s) => ({
-          leftPanel: { ...s.leftPanel, mode: "expanded", hovering: false },
-        })),
-      peek: () =>
-        set((s) => ({ leftPanel: { ...s.leftPanel, hovering: true } })),
-      unpeek: () =>
-        set((s) => ({
-          leftPanel: { ...s.leftPanel, mode: "hidden", hovering: false },
-        })),
-    },
-    centrePanel: { scrollTop: 0 },
-    rightPanel: { mode: "off", level: "normal", width: 420, toggle: vi.fn() },
-  }));
+  }>()((set) => {
+    const rail = (patch: Record<string, unknown>) => (s: never) => {
+      const state = s as { appearance: { sidebar: Record<string, unknown> } };
+      return {
+        appearance: {
+          ...state.appearance,
+          sidebar: { ...state.appearance.sidebar, ...patch },
+        },
+      };
+    };
+
+    return {
+      appearance: {
+        sidebar: {
+          mode: "hidden",
+          hovering: false,
+          width: 288,
+          setMode: (mode) => set(rail({ mode }) as never),
+          setHovering: (hovering) => set(rail({ hovering }) as never),
+          openFromPreview: () =>
+            set(rail({ mode: "expanded", hovering: false }) as never),
+          peek: () => set(rail({ hovering: true }) as never),
+          unpeek: () => set(rail({ mode: "hidden", hovering: false }) as never),
+        },
+        fonts: { interfaceFont: "inter", systemFont: false },
+        theme: { mode: "dark", theme: "dark" },
+      },
+      layout: {
+        main: {
+          centre: { scrollTop: 0 },
+          right: { mode: "off", level: "normal", width: 420, toggle: vi.fn() },
+        },
+      },
+    };
+  });
 
   return {
-    usePanelState: Object.assign(
+    useAppConfig: Object.assign(
       (selector: (state: unknown) => unknown) =>
         useSyncExternalStore(store.subscribe, () => selector(store.getState())),
       {
@@ -151,29 +172,44 @@ globalThis.IntersectionObserver =
   Observer as unknown as typeof IntersectionObserver;
 globalThis.ResizeObserver = Observer as unknown as typeof ResizeObserver;
 
-import * as panels from "@/stores/panelState";
+import * as panels from "@/stores/appConfig";
 
 import DashboardNavbar from "./DashboardNavbar";
 
 const railStore = (
   panels as unknown as {
     __panelStore: {
-      getState: () => { leftPanel: { mode: string; hovering: boolean } };
+      getState: () => {
+        appearance: { sidebar: { mode: string; hovering: boolean } };
+      };
       setState: (partial: unknown) => void;
     };
   }
 ).__panelStore;
 
-/* A slice patch, not a slice replacement: replacing `leftPanel` would drop its
+/* A slice patch, not a slice replacement: replacing `sidebar` would drop its
    actions along with its values. */
 const setLeft = (patch: Record<string, unknown>) =>
-  railStore.setState((state: { leftPanel: Record<string, unknown> }) => ({
-    leftPanel: { ...state.leftPanel, ...patch },
-  }));
+  railStore.setState(
+    (state: { appearance: { sidebar: Record<string, unknown> } }) => ({
+      appearance: {
+        ...state.appearance,
+        sidebar: { ...state.appearance.sidebar, ...patch },
+      },
+    }),
+  );
 const setRight = (patch: Record<string, unknown>) =>
-  railStore.setState((state: { rightPanel: Record<string, unknown> }) => ({
-    rightPanel: { ...state.rightPanel, ...patch },
-  }));
+  railStore.setState(
+    (state: { layout: { main: { right: Record<string, unknown> } } }) => ({
+      layout: {
+        ...state.layout,
+        main: {
+          ...state.layout.main,
+          right: { ...state.layout.main.right, ...patch },
+        },
+      },
+    }),
+  );
 
 const railButton = () =>
   screen.queryByRole("button", { name: /expand sidebar/i });
@@ -229,7 +265,7 @@ describe("DashboardNavbar — the rail button", () => {
 
     await userEvent.click(railButton()!);
 
-    expect(railStore.getState().leftPanel.mode).toBe("expanded");
+    expect(railStore.getState().appearance.sidebar.mode).toBe("expanded");
   });
 
   it("previews the rail on hover, without opening it", async () => {
@@ -238,7 +274,7 @@ describe("DashboardNavbar — the rail button", () => {
     await userEvent.hover(railButton()!);
 
     /* The flag goes up; the mode does not move. */
-    expect(railStore.getState().leftPanel.hovering).toBe(true);
-    expect(railStore.getState().leftPanel.mode).toBe("hidden");
+    expect(railStore.getState().appearance.sidebar.hovering).toBe(true);
+    expect(railStore.getState().appearance.sidebar.mode).toBe("hidden");
   });
 });

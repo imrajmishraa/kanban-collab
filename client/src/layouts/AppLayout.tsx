@@ -11,7 +11,7 @@ const RightPanel = lazy(() => import("@components/layout/RightPanel"));
 
 import { NewWorkspaceDialogProvider } from "@/components/dashboard/workspace/create/NewWorkspaceDialogProvider";
 
-import { usePanelState } from "@/stores/panelState";
+import { useAppConfig } from "@/stores/appConfig";
 import { useRailLayout } from "@/features/dashboard";
 import { computePanel } from "@/components/layout/panelMetrics";
 import { useSearchStore } from "@/features/search";
@@ -42,9 +42,13 @@ export default function AppLayout() {
     typeof window !== "undefined" &&
     window.innerWidth >= MOBILE_MAX_VIEWPORT;
 
-  const toggleSidebar = usePanelState((s) => s.leftPanel.toggleCollapsed);
-  const toggleOpenHidden = usePanelState((s) => s.leftPanel.toggleOpenHidden);
-  const collapse = usePanelState((s) => s.leftPanel.collapse);
+  const toggleSidebar = useAppConfig(
+    (s) => s.appearance.sidebar.toggleCollapsed,
+  );
+  const toggleOpenHidden = useAppConfig(
+    (s) => s.appearance.sidebar.toggleOpenHidden,
+  );
+  const collapse = useAppConfig((s) => s.appearance.sidebar.collapse);
 
   /*
    * The rail's width is data now, not two Tailwind classes. One computation
@@ -53,18 +57,18 @@ export default function AppLayout() {
    * two cannot drift.
    */
   const rail = useRailLayout();
-  const resizing = usePanelState((s) => s.leftPanel.resizing);
-  const setResizing = usePanelState((s) => s.leftPanel.setResizing);
+  const resizing = useAppConfig((s) => s.appearance.sidebar.resizing);
+  const setResizing = useAppConfig((s) => s.appearance.sidebar.setResizing);
 
   /* Off by default (`stores/rightPanel.ts`), so an existing reader's layout is
      unchanged until they choose a column in Settings → Appearance. The panel
      itself only exists from `lg:` up; below that it renders nothing. */
-  const rightPanelMode = usePanelState((s) => s.rightPanel.mode);
-  const rightPanelWidth = usePanelState((s) => s.rightPanel.width);
-  const rightPanelLevel = usePanelState((s) => s.rightPanel.level);
+  const rightPanelMode = useAppConfig((s) => s.layout.main.right.mode);
+  const rightPanelWidth = useAppConfig((s) => s.layout.main.right.width);
+  const rightPanelLevel = useAppConfig((s) => s.layout.main.right.level);
   const rightPanelOpen = rightPanelMode !== "off";
 
-  const toggleRightPanel = usePanelState((s) => s.rightPanel.toggle);
+  const toggleRightPanel = useAppConfig((s) => s.layout.main.right.toggle);
 
   const panelLayout = computePanel({
     mode: rightPanelMode,
@@ -130,7 +134,7 @@ export default function AppLayout() {
 
       /* Taking the remaining width implies the panel is open. It never touches the
          rail: the rail keeps its width, and the column takes what is left. */
-      const panel = usePanelState.getState().rightPanel;
+      const panel = useAppConfig.getState().layout.main.right;
 
       if (panel.mode === "off") panel.setMode("panel");
       panel.toggleLevel();

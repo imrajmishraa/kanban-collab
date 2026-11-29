@@ -1,27 +1,47 @@
 /**
- * The divider, as the old layout drew it: a hairline at rest, the link colour
- * under the pointer or the keyboard, and a grab area wider than the line.
+ * The divider, in three states.
  *
- * The line is the element's own 1px; the grab area is a pseudo-element, so it
- * costs the panes no width. Two dividers, two resting states — the column's edge
- * is drawn, the rail's is not — which is the asymmetry the old layout had and the
- * reason a single rule for both made them look like borders.
+ * - **at rest** it is a hairline: one pixel of `--hairline`, which is what a pane
+ *   edge is in this system (`DESIGN.md` → *Depth is a hairline*).
+ * - **under the pointer** it strengthens to `--hairline-strong`, so the line says it
+ *   is the thing you are about to grab.
+ * - **selected** — held, or reached by keyboard — it keeps that strength and grows a
+ *   soft edge: a wider, blurred gradient behind the line. That is the glow, and it is
+ *   a gradient rather than a shadow on purpose: shadows are the toast's and the
+ *   tooltip's, and nothing else's.
+ *
+ * The line is the element's own 1px, so the two panes are separated by one pixel and
+ * not by a border that would cost three. The grab area is the library's now
+ * (`resizeTargetMinimumSize`), which is why the second pseudo-element is free to be
+ * the glow instead of an invisible hit strip.
  */
-export function dividerClass(open: boolean, restLine: boolean): string {
+export function dividerClass(open: boolean): string {
   if (!open)
     return "pointer-events-none w-0 shrink-0 overflow-hidden opacity-0";
 
   return [
     "relative w-px shrink-0",
-    restLine ? "bg-(--hairline)" : "bg-transparent",
+    /* rest */
+    "bg-(--hairline)",
+    "transition-colors duration-150 motion-reduce:transition-none",
+    /* the line: hairline at rest, strong when the pointer or the keyboard is on it */
+    "hover:bg-(--hairline-strong)",
+    "focus-visible:bg-(--hairline-strong)",
+    "group-data-[resizing=true]:bg-(--hairline-strong)",
+    /* the sharp 2px line that fades at both ends */
     "after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] after:-translate-x-1/2",
     "after:bg-gradient-to-b after:from-transparent after:via-(--hairline-strong) after:to-transparent",
     "after:opacity-0 after:transition-opacity after:duration-150",
     "motion-reduce:after:transition-none",
-    "hover:after:opacity-100 focus-visible:after:opacity-100 active:after:opacity-100",
-    /* A drag that leaves the divider keeps the line: `active` is not reliable once
-       the pointer travels, so the shell's own flag does it too. */
+    "hover:after:opacity-100",
+    "focus-visible:after:opacity-100",
     "group-data-[resizing=true]:after:opacity-100",
-    "before:absolute before:inset-y-0 before:-left-1 before:w-2 before:content-['']",
+    /* the glow: wider, blurred, behind the line — selected only */
+    "before:absolute before:inset-y-0 before:left-1/2 before:w-[7px] before:-translate-x-1/2",
+    "before:bg-gradient-to-b before:from-transparent before:via-(--hairline-strong) before:to-transparent",
+    "before:opacity-0 before:blur-[2px] before:transition-opacity before:duration-150",
+    "motion-reduce:before:transition-none",
+    "focus-visible:before:opacity-60",
+    "group-data-[resizing=true]:before:opacity-60",
   ].join(" ");
 }

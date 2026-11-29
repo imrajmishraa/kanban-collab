@@ -113,6 +113,7 @@ export default function PanelHeader({
             className={cn(
               "grid size-8 shrink-0 place-items-center rounded-lg bg-(--bg-hover)",
               "text-(--text-primary) transition-colors hover:bg-(--bg-active)",
+              "motion-reduce:transition-none",
               "focus-visible:outline-2 focus-visible:outline-(--brand)",
             )}
           >

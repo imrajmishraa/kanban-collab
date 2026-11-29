@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Panel } from "react-resizable-panels";
 
 import DashboardNavbar from "@/components/sidebar/DashboardNavbar";
-import { usePanelState } from "@/stores/panelState";
+import { useAppConfig } from "@/stores/appConfig";
 
 /**
  * The board's column: the bar, the page, and where the reader left it.
@@ -19,7 +19,7 @@ export default function CentrePanelLayout({
 }: {
   children: ReactNode;
 }) {
-  const setScrollTop = usePanelState((s) => s.centrePanel.setScrollTop);
+  const setScrollTop = useAppConfig((s) => s.layout.main.centre.setScrollTop);
   const scrolled = useRef(0);
 
   /* One write per frame at most: the store is not a scroll log. */

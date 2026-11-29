@@ -6,7 +6,7 @@ import KanbanIcon from "@/assets/KanbanIcon";
 import { Tooltip } from "@/components/Tooltips/ToolTip";
 
 import { NavbarSearchIcon, type SidebarMode } from "@/features/dashboard";
-import { usePanelState } from "@/stores/panelState";
+import { useAppConfig } from "@/stores/appConfig";
 import { startPreview } from "@/layouts/railPreview";
 
 interface SidebarHeaderProps {
@@ -24,10 +24,10 @@ const isMac =
   /Mac|iPhone|iPad|iPod/.test(navigator.platform);
 
 const SidebarHeader = ({ collapsed }: SidebarHeaderProps) => {
-  const setMode = usePanelState((state) => state.leftPanel.setMode);
-  const sidebarMode = usePanelState((s) => s.leftPanel.mode);
+  const setMode = useAppConfig((state) => state.appearance.sidebar.setMode);
+  const sidebarMode = useAppConfig((s) => s.appearance.sidebar.mode);
   /* A preview is a flag, not a mode: the mode stays where the reader left it. */
-  const hovering = usePanelState((s) => s.leftPanel.hovering);
+  const hovering = useAppConfig((s) => s.appearance.sidebar.hovering);
 
   if (collapsed) {
     return (
@@ -59,7 +59,7 @@ const SidebarHeader = ({ collapsed }: SidebarHeaderProps) => {
             <KanbanIcon
               size={22}
               variant="upper"
-              className="transition-all duration-150 group-hover:opacity-0"
+              className="transition-opacity duration-150 group-hover:opacity-0 motion-reduce:transition-none"
             />
 
             {/* Hover hint, hidden normally, visible on hover: a pointer when
@@ -73,7 +73,8 @@ const SidebarHeader = ({ collapsed }: SidebarHeaderProps) => {
               text-(--text-muted)
               opacity-0
               scale-75
-              transition-all duration-150
+              transition-[opacity,scale,color] duration-150
+              motion-reduce:transition-none
               group-hover:scale-100
               group-hover:opacity-100
               group-hover:text-(--text-primary)
@@ -136,7 +137,8 @@ const SidebarHeader = ({ collapsed }: SidebarHeaderProps) => {
                 className="
                       absolute
                       hover:text-(--text-hover)
-                      transition-all duration-150
+                      transition-[color,scale] duration-150
+                      motion-reduce:transition-none
                       group-hover:scale-100
                       text-(--text-primary)
                     "
@@ -175,7 +177,8 @@ const SidebarHeader = ({ collapsed }: SidebarHeaderProps) => {
                 className="
               absolute
               hover:text-(--text-hover)
-              transition-all duration-150
+              transition-[color,scale] duration-150
+              motion-reduce:transition-none
               group-hover:scale-100
               text-(--text-primary)
             "

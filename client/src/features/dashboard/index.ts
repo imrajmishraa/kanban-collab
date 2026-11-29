@@ -31,7 +31,7 @@ export { default as SidebarNewProject } from "./components/workspace/SidebarNewP
 export { WorkspaceSelector } from "./components/workspace/WorkspaceSelector";
 export { useDashboard } from "./hooks/useDashboard";
 export { usePinnedBoards } from "./stores/pinnedBoards";
-export { usePanelState } from "@/stores/panelState";
+export { useAppConfig } from "@/stores/appConfig";
 export { useNotifications } from "./hooks/useNotifications";
 export type { SidebarMode } from "@/lib/sidebarMode";
 export { useRailLayout, useViewportWidth } from "./hooks/useRailLayout";

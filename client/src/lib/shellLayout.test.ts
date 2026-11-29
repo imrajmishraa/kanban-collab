@@ -191,19 +191,22 @@ describe("settleDrag", () => {
     });
   });
 
-  it("hides the rail when it is dragged to nothing", () => {
+  it("stops the rail at its floor when it is dragged to nothing", () => {
+    /* A drag is not a command: it runs out of room at the floor and stays there. */
     expect(settleDrag(1280, at(1280, 0, 400), "left", open())).toEqual({
-      railOpen: false,
+      railOpen: true,
       railCollapsed: false,
+      railPx: SHELL.left.min,
     });
   });
 
-  it("hides the rail between the strip and the open floor", () => {
-    /* A drag that ends under the floor means "off the page". The strip is left to
-       `toggleRail` and the mode menu, so a gesture cannot land on it by accident. */
+  it("lands on the floor, not on the strip, between the two", () => {
+    /* The strip is left to `toggleRail` and the mode menu, so a gesture cannot land
+       on it by accident — it lands on the floor instead. */
     expect(settleDrag(1280, at(1280, 120, 400), "left", open())).toEqual({
-      railOpen: false,
+      railOpen: true,
       railCollapsed: false,
+      railPx: SHELL.left.min,
     });
   });
 
@@ -227,7 +230,7 @@ describe("settleDrag", () => {
    * full width, and a column released just under 320 closed itself: two big
    * consequences for a 5px overshoot.
    */
-  it("hides the rail the moment a drag goes under its floor", () => {
+  it("clamps to the floor the moment a drag goes under it", () => {
     const w = 1280;
     const layout = {
       leftPanel: ((SHELL.left.min - 1) / w) * 100,
@@ -236,8 +239,9 @@ describe("settleDrag", () => {
     };
 
     expect(settleDrag(w, layout, "left", open())).toEqual({
-      railOpen: false,
+      railOpen: true,
       railCollapsed: false,
+      railPx: SHELL.left.min,
     });
   });
 
@@ -250,12 +254,13 @@ describe("settleDrag", () => {
     };
 
     expect(settleDrag(w, layout, "left", open())).toEqual({
-      railOpen: false,
+      railOpen: true,
       railCollapsed: false,
+      railPx: SHELL.left.min,
     });
   });
 
-  it("hides a rail dragged well under its floor", () => {
+  it("clamps a rail dragged well under its floor", () => {
     const w = 1280;
     const layout = {
       leftPanel: (120 / w) * 100, // 100px under the 220 floor
@@ -264,8 +269,9 @@ describe("settleDrag", () => {
     };
 
     expect(settleDrag(w, layout, "left", open())).toEqual({
-      railOpen: false,
+      railOpen: true,
       railCollapsed: false,
+      railPx: SHELL.left.min,
     });
   });
 
@@ -350,7 +356,7 @@ describe("settleDrag", () => {
     });
   });
 
-  it("a column dragged well under its floor closes", () => {
+  it("a column dragged well under its floor stays open at the floor", () => {
     const w = 1280;
     const layout = {
       leftPanel: (280 / w) * 100,
@@ -359,8 +365,9 @@ describe("settleDrag", () => {
     };
 
     expect(settleDrag(w, layout, "right", open())).toEqual({
-      columnOpen: false,
+      columnOpen: true,
       fullWidth: false,
+      columnPx: SHELL.right.min,
     });
   });
 
@@ -377,7 +384,7 @@ describe("settleDrag", () => {
     });
   });
 
-  it("closes the column when it is dragged below its floor", () => {
+  it("clamps the column to its floor when it is dragged below it", () => {
     const w = 1280;
     const layout = {
       leftPanel: (280 / w) * 100,
@@ -385,8 +392,9 @@ describe("settleDrag", () => {
       rightPanel: (200 / w) * 100,
     };
     expect(settleDrag(w, layout, "right", open())).toEqual({
-      columnOpen: false,
+      columnOpen: true,
       fullWidth: false,
+      columnPx: SHELL.right.min,
     });
   });
 

@@ -7,7 +7,7 @@ import RightPanel from "@/components/layout/RightPanel";
 import DashboardNavbar from "@/components/sidebar/DashboardNavbar";
 import DashboardSidebar from "@/components/sidebar/DashboardSidebar";
 import { clampWidth } from "@/features/dashboard";
-import { usePanelState } from "@/stores/panelState";
+import { useAppConfig } from "@/stores/appConfig";
 import { MOBILE_MAX_VIEWPORT } from "@/components/layout/panelMetrics";
 import { SHELL, giveWay, toLayout } from "@/lib/shellLayout";
 import { useLayoutShellStore } from "@/layouts/stores/layoutShellStore";
@@ -50,11 +50,11 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
      the shell is not the layout for a phone, so the page gets the window. */
   const phone = viewport < MOBILE_MAX_VIEWPORT;
 
-  const railMode = usePanelState((s) => s.leftPanel.mode);
-  const railPx = usePanelState((s) => s.leftPanel.width);
-  const panelMode = usePanelState((s) => s.rightPanel.mode);
-  const panelPx = usePanelState((s) => s.rightPanel.width);
-  const level = usePanelState((s) => s.rightPanel.level);
+  const railMode = useAppConfig((s) => s.appearance.sidebar.mode);
+  const railPx = useAppConfig((s) => s.appearance.sidebar.width);
+  const panelMode = useAppConfig((s) => s.layout.main.right.mode);
+  const panelPx = useAppConfig((s) => s.layout.main.right.width);
+  const level = useAppConfig((s) => s.layout.main.right.level);
 
   /*
    * The hover preview: a second sidebar outside the group, because a hidden rail is
@@ -63,7 +63,7 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
    * navbar's icon starts a preview and the overlay ends it — two components, one
    * controller.
    */
-  const hovering = usePanelState((s) => s.leftPanel.hovering);
+  const hovering = useAppConfig((s) => s.appearance.sidebar.hovering);
   /* A preview is the pointer, not a mode: the reader's mode is untouched. */
   const previewing = hovering;
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -275,9 +275,11 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
               >
                 <DashboardSidebar
                   onToggle={() =>
-                    usePanelState
+                    useAppConfig
                       .getState()
-                      .leftPanel.setMode(state.railOpen ? "hidden" : "expanded")
+                      .appearance.sidebar.setMode(
+                        state.railOpen ? "hidden" : "expanded",
+                      )
                   }
                   embedded
                 />
@@ -366,7 +368,7 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
               /* A click inside the preview pins what the reader is looking at. */
               onToggle={() => {
                 /* A click inside the preview pins what the reader is looking at. */
-                usePanelState.getState().leftPanel.openFromPreview();
+                useAppConfig.getState().appearance.sidebar.openFromPreview();
               }}
               embedded
             />

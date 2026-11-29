@@ -6,7 +6,7 @@ import {
   Sun03Icon,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
-import { useThemeStore } from "@/stores/theme";
+import { useAppConfig } from "@/stores/appConfig";
 import { cn } from "@/lib/cn";
 
 const THEMES = [
@@ -16,8 +16,8 @@ const THEMES = [
 ] as const;
 
 export function ThemeSwitch({ compact = false }: { compact?: boolean }) {
-  const mode = useThemeStore((state) => state.mode);
-  const setMode = useThemeStore((state) => state.setMode);
+  const mode = useAppConfig((state) => state.appearance.theme.mode);
+  const setMode = useAppConfig((state) => state.appearance.theme.setMode);
 
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);

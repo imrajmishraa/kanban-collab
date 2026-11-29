@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
-import { Group, type Layout } from "react-resizable-panels";
+import { Group, useIsResizing, type Layout } from "react-resizable-panels";
 
 import DashboardSidebar from "@/components/sidebar/DashboardSidebar";
 import {
@@ -13,7 +13,7 @@ import {
 import { MOBILE_MAX_VIEWPORT } from "@/components/layout/panelMetrics";
 import { clampWidth } from "@/features/dashboard";
 import { giveWay, toLayout } from "@/lib/shellLayout";
-import { usePanelState } from "@/stores/panelState";
+import { useAppConfig } from "@/stores/appConfig";
 import { useLayoutShellStore } from "@/layouts/stores/layoutShellStore";
 import { cancelClose, scheduleEnd } from "@/layouts/railPreview";
 import { useShellLayout } from "@/layouts/useShellLayout";
@@ -33,7 +33,7 @@ interface ShellLayoutProps {
  * measured pane widths, and the preview overlay that has to sit outside the group.
  * What is not here: the three panes. Each one draws its own `Panel` and
  * `Separator` in `components/layout/appLayout/`, reads its own slice of
- * `usePanelState`, and knows nothing about its neighbours.
+ * `useAppConfig`, and knows nothing about its neighbours.
  *
  * The layout is not written here either. `computeLayout` decides the three widths
  * from what the reader chose, and `useShellLayout` applies them in one
@@ -54,11 +54,11 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
      the shell is not the layout for a phone, so the page gets the window. */
   const phone = viewport < MOBILE_MAX_VIEWPORT;
 
-  const railMode = usePanelState((s) => s.leftPanel.mode);
-  const railPx = usePanelState((s) => s.leftPanel.width);
-  const panelMode = usePanelState((s) => s.rightPanel.mode);
-  const panelPx = usePanelState((s) => s.rightPanel.width);
-  const level = usePanelState((s) => s.rightPanel.level);
+  const railMode = useAppConfig((s) => s.appearance.sidebar.mode);
+  const railPx = useAppConfig((s) => s.appearance.sidebar.width);
+  const panelMode = useAppConfig((s) => s.layout.main.right.mode);
+  const panelPx = useAppConfig((s) => s.layout.main.right.width);
+  const level = useAppConfig((s) => s.layout.main.right.level);
 
   /*
    * The hover preview: a second sidebar outside the group, because a hidden rail is
@@ -67,7 +67,7 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
    * the navbar's icon starts a preview and the overlay ends it — two components,
    * one controller.
    */
-  const previewing = usePanelState((s) => s.leftPanel.hovering);
+  const previewing = useAppConfig((s) => s.appearance.sidebar.hovering);
   const overlayRef = useRef<HTMLDivElement>(null);
 
   /*
@@ -125,7 +125,10 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
   const commit = useLayoutShellStore((s) => s.commit);
   const setGroupPx = useLayoutShellStore((s) => s.setGroupPx);
   const setResizing = useLayoutShellStore((s) => s.setResizing);
-  const resizing = useLayoutShellStore((s) => s.resizing);
+  /* Two sources, one question: is a sash moving? Ours covers the column's own
+     handle, the library's covers its separators — a union loses neither. */
+  const libraryDragging = useIsResizing();
+  const resizing = useLayoutShellStore((s) => s.resizing) || libraryDragging;
 
   const state = useMemo(
     () => ({
@@ -243,6 +246,10 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
             resizeTargetMinimumSize={{ fine: 16, coarse: 28 }}
             /* `snapBehavior` / `snapSizes` are in 4.27; this build is 4.24, so the
                magnetic stops are still the model's business (see `settleDrag`). */
+            /* A release lands on the nearest stop rather than wherever the pointer
+               stopped. `on-drag` would fight the pointer; `on-release` is what a
+               magnetic stop should feel like. */
+            snapBehavior="on-release"
             /* We set the cursor inline, because `base.css` sets `cursor: pointer`
                unlayered and beats every utility class. */
             disableCursor
@@ -267,7 +274,7 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
             <DashboardSidebar
               /* A click inside the preview pins what the reader is looking at. */
               onToggle={() =>
-                usePanelState.getState().leftPanel.openFromPreview()
+                useAppConfig.getState().appearance.sidebar.openFromPreview()
               }
               embedded
             />

@@ -24,55 +24,64 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * had just opened.
  */
 
-vi.mock("@/stores/panelState", async () => {
+vi.mock("@/stores/appConfig", async () => {
   const { createStore } = await import("zustand/vanilla");
   const { useSyncExternalStore } = await import("react");
 
-  /* The store is one object with three slices; the test only needs the rail's. */
+  /* One store, two areas; the preview only needs the rail's. */
   const store = createStore<{
-    leftPanel: {
-      mode: "collapsed" | "expanded" | "hidden";
-      hovering: boolean;
-      width: number;
-      setMode: (mode: "collapsed" | "expanded" | "hidden") => void;
-      setHovering: (hovering: boolean) => void;
-      openFromPreview: () => void;
-      peek: () => void;
-      unpeek: () => void;
+    appearance: {
+      sidebar: {
+        mode: "collapsed" | "expanded" | "hidden";
+        hovering: boolean;
+        width: number;
+        setMode: (mode: "collapsed" | "expanded" | "hidden") => void;
+        setHovering: (hovering: boolean) => void;
+        openFromPreview: () => void;
+        peek: () => void;
+        unpeek: () => void;
+      };
+      fonts: { interfaceFont: string; systemFont: boolean };
+      theme: { mode: string; theme: string };
     };
-    centrePanel: { scrollTop: number };
-    rightPanel: { mode: "off" | "panel"; level: string; width: number };
-  }>()((set, get) => ({
-    leftPanel: {
-      mode: "hidden",
-      hovering: false,
-      width: 288,
-      setMode: (mode) => set((s) => ({ leftPanel: { ...s.leftPanel, mode } })),
-      setHovering: (hovering) =>
-        set((s) => ({ leftPanel: { ...s.leftPanel, hovering } })),
-      openFromPreview: () =>
-        set((s) => ({
-          leftPanel: { ...s.leftPanel, mode: "expanded", hovering: false },
-        })),
-      peek: () =>
-        set((s) =>
-          s.leftPanel.mode === "hidden"
-            ? { leftPanel: { ...s.leftPanel, hovering: true } }
-            : {},
-        ),
-      unpeek: () =>
-        set((s) => ({ leftPanel: { ...s.leftPanel, hovering: false } })),
-    },
-    centrePanel: { scrollTop: 0 },
-    rightPanel: { mode: "off", level: "normal", width: 420 },
-    get left() {
-      return get().leftPanel;
-    },
-  }));
+    layout: {
+      main: { centre: { scrollTop: number }; right: Record<string, unknown> };
+    };
+  }>()((set) => {
+    const rail =
+      (patch: Record<string, unknown>) =>
+      (s: { appearance: { sidebar: Record<string, unknown> } }) => ({
+        appearance: {
+          ...s.appearance,
+          sidebar: { ...s.appearance.sidebar, ...patch },
+        },
+      });
+
+    return {
+      appearance: {
+        sidebar: {
+          mode: "hidden",
+          hovering: false,
+          width: 288,
+          setMode: (mode) => set(rail({ mode }) as never),
+          setHovering: (hovering) => set(rail({ hovering }) as never),
+          openFromPreview: () =>
+            set(rail({ mode: "expanded", hovering: false }) as never),
+          peek: () => set(rail({ hovering: true }) as never),
+          unpeek: () => set(rail({ mode: "hidden", hovering: false }) as never),
+        },
+        fonts: { interfaceFont: "inter", systemFont: false },
+        theme: { mode: "dark", theme: "dark" },
+      },
+      layout: {
+        main: { centre: { scrollTop: 0 }, right: { mode: "off", width: 420 } },
+      },
+    };
+  });
 
   return {
-    usePanelState: Object.assign(
-      (selector: (state: { leftPanel: unknown }) => unknown) =>
+    useAppConfig: Object.assign(
+      (selector: (state: unknown) => unknown) =>
         useSyncExternalStore(store.subscribe, () => selector(store.getState())),
       {
         getState: store.getState,
@@ -84,35 +93,42 @@ vi.mock("@/stores/panelState", async () => {
   };
 });
 
-import * as panels from "@/stores/panelState";
+import * as panels from "@/stores/appConfig";
 import { cancelClose, scheduleEnd, startPreview } from "./railPreview";
 
 const railStore = (
   panels as unknown as {
     __panelStore: {
-      getState: () => { leftPanel: { mode: string; hovering: boolean } };
+      getState: () => {
+        appearance: { sidebar: { mode: string; hovering: boolean } };
+      };
       setState: (partial: unknown) => void;
     };
   }
 ).__panelStore;
-const useLeftPanel = panels.usePanelState as unknown as (
+const useLeftPanel = panels.useAppConfig as unknown as (
   selector: (state: {
-    leftPanel: { mode: string; hovering: boolean };
+    appearance: { sidebar: { mode: string; hovering: boolean } };
   }) => unknown,
 ) => unknown;
 
 const setLeft = (patch: Record<string, unknown>) =>
-  railStore.setState((state: { leftPanel: Record<string, unknown> }) => ({
-    leftPanel: { ...state.leftPanel, ...patch },
-  }));
+  railStore.setState(
+    (state: { appearance: { sidebar: Record<string, unknown> } }) => ({
+      appearance: {
+        ...state.appearance,
+        sidebar: { ...state.appearance.sidebar, ...patch },
+      },
+    }),
+  );
 
-const mode = () => railStore.getState().leftPanel.mode;
-const hovering = () => railStore.getState().leftPanel.hovering;
+const mode = () => railStore.getState().appearance.sidebar.mode;
+const hovering = () => railStore.getState().appearance.sidebar.hovering;
 
 /** The shell's preview wiring, reduced to the elements that matter. */
 function PreviewHarness() {
   const previewing = useLeftPanel(
-    (state) => state.leftPanel.hovering,
+    (state) => state.appearance.sidebar.hovering,
   ) as boolean;
 
   return (

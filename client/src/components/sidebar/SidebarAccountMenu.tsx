@@ -21,8 +21,8 @@ import {
 
 import { Tooltip } from "@/components/Tooltips/ToolTip";
 
-import { usePanelState } from "@/stores/panelState";
-import { useThemeStore, type ThemeMode } from "@/stores/theme";
+import { useAppConfig } from "@/stores/appConfig";
+import type { ThemeMode } from "@/lib/theme";
 
 import SidebarModeMenu from "./SidebarModeMenu";
 
@@ -83,11 +83,13 @@ function SidebarAccountMenu({
 }: SidebarAccountMenuProps) {
   const navigate = useNavigate();
 
-  const themeMode = useThemeStore((state) => state.mode);
-  const setThemeMode = useThemeStore((state) => state.setMode);
+  const themeMode = useAppConfig((state) => state.appearance.theme.mode);
+  const setThemeMode = useAppConfig((state) => state.appearance.theme.setMode);
 
-  const sidebarMode = usePanelState((state) => state.leftPanel.mode);
-  const setSidebarMode = usePanelState((state) => state.leftPanel.setMode);
+  const sidebarMode = useAppConfig((state) => state.appearance.sidebar.mode);
+  const setSidebarMode = useAppConfig(
+    (state) => state.appearance.sidebar.setMode,
+  );
 
   /* Where the child panel sits, in viewport coordinates. Null means closed.
      Computed on click, never during render. */

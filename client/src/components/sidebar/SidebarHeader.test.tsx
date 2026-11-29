@@ -28,16 +28,21 @@ vi.mock("react-router-dom", async (importOriginal) => {
   return { ...actual, useNavigate: () => navigate };
 });
 
-vi.mock("@/stores/panelState", () => ({
-  usePanelState: (
+vi.mock("@/stores/appConfig", () => ({
+  useAppConfig: (
     selector: (state: {
-      leftPanel: {
-        mode: string;
-        hovering: boolean;
-        setMode: typeof setMode;
+      appearance: {
+        sidebar: {
+          mode: string;
+          hovering: boolean;
+          setMode: typeof setMode;
+        };
       };
     }) => unknown,
-  ) => selector({ leftPanel: { mode: "expanded", hovering: false, setMode } }),
+  ) =>
+    selector({
+      appearance: { sidebar: { mode: "expanded", hovering: false, setMode } },
+    }),
 }));
 
 vi.mock("@/features/dashboard", () => ({

@@ -1,7 +1,7 @@
 import { Panel, Separator } from "react-resizable-panels";
 
 import RightPanel from "@/components/layout/RightPanel";
-import { usePanelState } from "@/stores/panelState";
+import { useAppConfig } from "@/stores/appConfig";
 import { SHELL } from "@/lib/shellLayout";
 
 import { dividerClass } from "./divider";
@@ -14,10 +14,10 @@ import { usePaneChrome } from "./PaneChromeContext";
 export default function RightPanelLayout() {
   const { initial, separatorProps, setResizing } = usePaneChrome();
 
-  const mode = usePanelState((s) => s.rightPanel.mode);
-  const width = usePanelState((s) => s.rightPanel.width);
-  const railOpen = usePanelState((s) => s.leftPanel.mode !== "hidden");
-  const railPx = usePanelState((s) => s.leftPanel.width);
+  const mode = useAppConfig((s) => s.layout.main.right.mode);
+  const width = useAppConfig((s) => s.layout.main.right.width);
+  const railOpen = useAppConfig((s) => s.appearance.sidebar.mode !== "hidden");
+  const railPx = useAppConfig((s) => s.appearance.sidebar.width);
 
   const open = mode !== "off";
 
@@ -30,7 +30,7 @@ export default function RightPanelLayout() {
           setResizing(true);
         }}
         onPointerUp={() => setResizing(false)}
-        className={dividerClass(open, true)}
+        className={dividerClass(open)}
         style={{ cursor: open ? "col-resize" : undefined }}
         aria-label="Resize the column"
         aria-controls="rightPanel"
@@ -48,6 +48,8 @@ export default function RightPanelLayout() {
         collapsible
         collapsedSize={0}
         groupResizeBehavior="preserve-pixel-size"
+        /* 0 is the closed state, so a drag can still close the column. */
+        snapSizes={[SHELL.right.min, SHELL.right.default, SHELL.right.max]}
         className="min-w-0 overflow-hidden"
       >
         {open ? (
