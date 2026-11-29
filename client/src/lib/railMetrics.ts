@@ -50,8 +50,11 @@ export const RAIL = {
  * MIN is a mode, not a width the reader can store: below MID the rail is
  * collapsed, and collapsing is what the drag snaps to.
  */
-export const clampWidth = (width: number): number =>
-  Math.min(RAIL.MAX, Math.max(RAIL.MIN, Math.round(width)));
+export const clampWidth = (
+  width: number,
+  min: number = RAIL.MIN,
+  max: number = RAIL.MAX,
+): number => Math.min(max, Math.max(min, Math.round(width)));
 
 export type RailZone = "expanded" | "collapsed" | "hidden";
 

@@ -11,6 +11,7 @@ import {
 } from "@/components/layout/appLayout";
 import { MOBILE_MAX_VIEWPORT } from "@/components/layout/panelMetrics";
 import { clampWidth } from "@/features/dashboard";
+import { SHELL } from "@/lib/shellLayout";
 import type { PaneChrome } from "@/components/layout/appLayout";
 import { useAppConfig } from "@/stores/appConfig";
 import { useLayoutShellStore } from "@/layouts/stores/layoutShellStore";
@@ -120,6 +121,12 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
   const libraryDragging = useIsResizing();
   const resizing = useLayoutShellStore((s) => s.resizing) || libraryDragging;
 
+  useEffect(() => {
+    if (!libraryDragging && useLayoutShellStore.getState().resizing) {
+      setResizing(false);
+    }
+  }, [libraryDragging, setResizing]);
+
   const state = useMemo(
     () => ({
       railOpen: railMode !== "hidden",
@@ -146,6 +153,7 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
     state,
     commit,
     onWidth: setGroupPx,
+    resizing,
   });
 
   /*
@@ -240,7 +248,9 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
             data-open
             /* The stored width, clamped — the same number `computeLayouts` gives the
                rail inside, so the box and its contents cannot disagree. */
-            style={{ width: clampWidth(railPx) }}
+            style={{
+              width: clampWidth(railPx, SHELL.left.min, SHELL.left.max),
+            }}
           >
             <DashboardSidebar
               /* A click inside the preview pins what the reader is looking at. */

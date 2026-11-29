@@ -218,7 +218,9 @@ export default function DashboardSidebar({
           embedded
             ? "bg-(--bg-root)"
             : "bg-(--bg-root) border-r border-(--hairline)",
-          "transition-[width,border-color] duration-200 ease-out",
+          embedded
+            ? ""
+            : "transition-[width,border-color] duration-200 ease-out",
           "motion-reduce:transition-none",
           "md:flex",
           "select-none",

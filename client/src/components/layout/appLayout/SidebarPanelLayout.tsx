@@ -33,21 +33,11 @@ export default function SidebarPanelLayout() {
       <Panel
         id="sidebar"
         defaultSize={initial.rail}
-        /*
-         * The floors are the library's now: `minSize` is the wall a drag stops at,
-         * `maxSize` the ceiling, and `collapsedThreshold` is the 32px of slack that
-         * makes a release near the floor mean the floor.
-         */
         minSize={SHELL.left.min}
         maxSize={SHELL.left.max}
-        collapsible
-        collapsedSize={SHELL.left.collapsed}
-        collapsedThreshold={SHELL.slop}
         /* Pixels, because the model is in pixels: a rail at 280 stays 280 when the
            window grows, instead of scaling with the group. */
         groupResizeBehavior="preserve-pixel-size"
-        /* The stops a drag lands on: the floor, the default, the ceiling. */
-        snapSizes={[SHELL.left.min, SHELL.left.default, SHELL.left.max]}
         className="min-w-0 overflow-hidden"
       >
         {open && !previewing ? (
@@ -83,7 +73,7 @@ export default function SidebarPanelLayout() {
         aria-label="Resize the rail"
         aria-controls="sidebar"
         aria-valuenow={useAppConfig.getState().appearance.sidebar.width}
-        aria-valuemin={collapsed ? SHELL.left.collapsed : SHELL.left.min}
+        aria-valuemin={SHELL.left.min}
         aria-valuemax={SHELL.left.max}
         disabled={!open}
       />

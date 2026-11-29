@@ -56,6 +56,8 @@ interface Args {
   commit: (patch: Partial<ShellState>) => void;
   /** The measured group width, for anything that needs it (the readout). */
   onWidth?: (width: number) => void;
+  /** True while a sash is dragging — prevents setLayout from fighting active drags. */
+  resizing?: boolean;
 }
 
 /**
@@ -73,7 +75,7 @@ interface Args {
  * - The outer group's percentages are of the whole shell; the inner group's are of
  *   `main`. `settleDrag` is told which one reported, and converts accordingly.
  */
-export function useShellLayout({ state, commit, onWidth }: Args) {
+export function useShellLayout({ state, commit, onWidth, resizing }: Args) {
   const outerRef = useGroupRef();
   const innerRef = useGroupRef();
 
@@ -114,7 +116,9 @@ export function useShellLayout({ state, commit, onWidth }: Args) {
 
     /* Unmeasured: `defaultSize` carries the first frame, and this runs again the
        moment a width exists. Never guess a width. */
-    if (!outer || !inner || width <= 0 || mainWidth <= 0) return;
+    if (!outer || !inner || width <= 0) return;
+    /* Do not disrupt active user dragging with imperative resets. */
+    if (resizing) return;
 
     const want = computeLayouts(width, {
       railOpen,
@@ -138,7 +142,7 @@ export function useShellLayout({ state, commit, onWidth }: Args) {
       if (divergence(want.inner, gotInner) > 0.5) {
         console.warn(
           "[shell] the inner group did not apply the requested layout",
-          { want: want.inner, got: gotInner, mainWidth },
+          { want: want.inner, got: gotInner, mainWidth: mainRef.current },
         );
       }
     }
@@ -146,7 +150,6 @@ export function useShellLayout({ state, commit, onWidth }: Args) {
     outerRef,
     innerRef,
     width,
-    mainWidth,
     railOpen,
     railCollapsed,
     railPx,
@@ -154,6 +157,7 @@ export function useShellLayout({ state, commit, onWidth }: Args) {
     columnPx,
     fullWidth,
     settled,
+    resizing,
   ]);
 
   /** Reads one group's answer back as pixels, for the model. */

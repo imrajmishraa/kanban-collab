@@ -41,8 +41,9 @@ All dimensions are maintained in **pixels** in `lib/shellLayout.ts` and translat
 | **Right Sidecar (Auxiliary)** | 320 | 420 | 600 (soft) | 0 | `preserve-pixel-size` |
 | **Bottom Console (Terminal)** | 120 | 240 | 500 | 0 | `preserve-pixel-size` |
 
-### Snap Thresholds (`collapsedThreshold` / `slop`)
-- Sashes feature a 32px slack window (`SHELL.slop`). Releasing a drag within 32px of the minimum floor snaps to the floor; dragging past the floor snaps cleanly to collapsed (72px or 0px).
+### Left Panel Continuous Draggable Range ({minWidth to maxWidth})
+- **Continuous Dragging**: The Left Rail dragging is strictly bounded between **220px (`minWidth`)** and **420px (`maxWidth`)** without discrete snapping steps or unexpected collapsing during pointer interaction.
+- **Dedicated Resize Sash**: Positioned at the right edge of the left panel with 16px interactive hit-box, gradient glow on drag, and keyboard arrow step support (`aria-valuenow`, `aria-valuemin="220"`, `aria-valuemax="420"`).
 
 ---
 

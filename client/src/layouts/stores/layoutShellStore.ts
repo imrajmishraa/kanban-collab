@@ -7,7 +7,7 @@ import {
   toggleFullWidth as toggleFullWidthCommand,
   toggleRail as toggleRailCommand,
 } from "@/lib/shellCommands";
-import type { ShellState } from "@/lib/shellLayout";
+import { SHELL, type ShellState } from "@/lib/shellLayout";
 
 /**
  * The shell's runtime state: what the reader chose lives in `sidebarState` and
@@ -75,7 +75,21 @@ export function commitShell(patch: Partial<ShellState>): void {
   else if (patch.railCollapsed === true) rail.setMode("collapsed");
   else if (patch.railOpen === true) rail.setMode("expanded");
 
-  if (typeof patch.railPx === "number") rail.setWidth(patch.railPx);
+  if (typeof patch.railPx === "number") {
+    const clampedRail = Math.min(
+      SHELL.left.max,
+      Math.max(SHELL.left.min, Math.round(patch.railPx)),
+    );
+    useAppConfig.setState((state) => ({
+      appearance: {
+        ...state.appearance,
+        sidebar: {
+          ...state.appearance.sidebar,
+          width: clampedRail,
+        },
+      },
+    }));
+  }
 
   if (patch.columnOpen === false) panel.setMode("off");
   else if (patch.columnOpen === true && panel.mode === "off") {
