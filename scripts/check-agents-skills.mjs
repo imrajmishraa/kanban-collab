@@ -87,23 +87,67 @@ if (!existsSync(REGISTRY)) {
 }
 
 const registrySkills = [];
+let COLUMNS = {};
 if (existsSync(REGISTRY)) {
   for (const line of readFileSync(REGISTRY, "utf8").split("\n")) {
     if (!line.startsWith("|")) continue;
     const row = cells(line);
     if (row.length < 4) continue;
-    if (!row[0].startsWith("`")) continue;
 
-    const name = skillName(row[0]);
-    const source = row[1] ?? "";
-    const status = row[2];
-    const guide = row[4] ?? "";
+    /* The columns are named, not positional: the table gained a repository, a
+       source link and an install command, and a fixed index would read the
+       wrong cell the moment one is added. */
+    if (!row[0].startsWith("`")) {
+      if (/^Skill$/i.test(row[0])) COLUMNS = Object.fromEntries(row.map((h, i) => [h.trim().toLowerCase(), i]));
+      continue;
+    }
+
+    const at = (name, fallback) => row[COLUMNS[name] ?? fallback] ?? "";
+    const name = skillName(row[COLUMNS.skill ?? 0]);
+    const repository = at("github repository", 1);
+    const source = at("skill source", 2);
+    const install = at("install command", 3);
+    const status = at("status", 4);
+    const guide = at("guide", 6);
 
     registrySkills.push({ name, status, source, guide });
 
     // A row that says Verified is a claim that a file was read. It has to name it.
     if (status === "Verified" && (!source || /not inspected/i.test(source))) {
       add("agents/source", `registry: ${name}`, "Verified, but the source column names nothing");
+    }
+
+    /* The three link columns have to agree with each other and with GitHub's
+       own shape, because a wrong URL is worse than an empty cell: the next
+       reader trusts it and reads nothing. */
+    const repoUrl = repository.match(/\]\((https:\/\/github\.com\/[^)\s]+)\)/)?.[1] ?? null;
+    const sourceUrl = source.match(/\]\((https:\/\/github\.com\/[^)\s]+)\)/)?.[1] ?? null;
+
+    if (status !== "Unverified") {
+      if (!repoUrl) {
+        add("agents/repo-url", `registry: ${name}`, "no https://github.com/<owner>/<repo> link");
+      } else if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(repoUrl)) {
+        add("agents/repo-url", `registry: ${name}`, `not a repository URL: ${repoUrl}`);
+      }
+
+      if (!sourceUrl) {
+        add("agents/source-url", `registry: ${name}`, "no direct SKILL.md link");
+      } else {
+        if (!/\/blob\/[^/]+\/.*SKILL\.md$/.test(sourceUrl)) {
+          add("agents/source-url", `registry: ${name}`, `not a blob/…/SKILL.md link: ${sourceUrl}`);
+        }
+        if (repoUrl && !sourceUrl.startsWith(`${repoUrl}/blob/`)) {
+          add("agents/source-url", `registry: ${name}`, `the SKILL.md link is on a different repository than the row`);
+        }
+      }
+
+      if (!install || !/^`npx skills add https:\/\/github\.com\/[\w.-]+\/[\w.-]+ --skill [\w.-]+`$/.test(install)) {
+        add("agents/install", `registry: ${name}`, "no `npx skills add <repo> --skill <name>` command");
+      } else if (repoUrl && !install.includes(repoUrl)) {
+        add("agents/install", `registry: ${name}`, "the install command names a different repository than the row");
+      }
+    } else if (repoUrl || sourceUrl) {
+      add("agents/invented-source", `registry: ${name}`, "Unverified rows carry no links — a URL here was not inspected");
     }
 
     if (!STATUSES.has(status)) {
