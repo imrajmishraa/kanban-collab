@@ -9,7 +9,7 @@
  * pre-paint script, because that has to run before this module is parsed;
  * `design/theme.test.ts` fails if the two ever drift apart.
  *
- * This module is deliberately state-free. The store in `stores/theme.ts` holds
+ * This module is deliberately state-free. The store in `stores/appConfig` holds
  * the choice, and `installThemeMatcher()` there is the only thing that calls
  * `applyTheme` in response to the OS.
  */

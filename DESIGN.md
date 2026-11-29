@@ -422,7 +422,7 @@ Radius encodes what a thing is, not how big it is:
 
 ## Motion
 
-Motion answers a question or it does not ship. Colour, hover and focus transitions run 150ms on `ease`; layout shifts and widths 200ms on `ease-out`; menus and popovers 150–200ms as opacity plus a 2px translate. Nothing scales on entry — scaled text reads as a zoom bug.
+Motion answers a question or it does not ship. Colour, hover and focus transitions start at 150ms on `ease`; layout shifts and widths at 200ms on `ease-out`; menus and popovers at 150–200ms as opacity plus a 2px translate. **Those are where to start, not where to stop**: a duration is the component's call, and there is no floor or ceiling here to hold it to. A skill may set its own set — say which one in the report (`AGENTS.md` §7). Nothing scales on entry — scaled text reads as a zoom bug.
 
 Animate `transform`, `opacity`, `width`, `max-height` and `clip-path`. Never animate `box-shadow`. Every transition carries `motion-reduce:transition-none`, and the whole system degrades to instant under `prefers-reduced-motion`.
 
@@ -438,7 +438,10 @@ The one piece of choreography is the **theme reveal**: the class flip is wrapped
 
 Ten principles of animation, each translated into what it may do in a dense work
 surface. They are tools for the single rule above: **motion answers a question or
-it does not ship.** A component picks at most two. None overrides reduced motion,
+it does not ship.** A component picks at most two — and **a minor sub-component is
+not counted**: an icon that rotates, a chevron that flips, a dot that pulses has its
+own small motion, chosen for it, as long as it answers a question of its own and does
+not compete with the region's focal animation. None overrides reduced motion,
 and none carries information that is not also in text, colour or position.
 
 | # | Principle | Here it means | Limit |
@@ -451,13 +454,14 @@ and none carries information that is not also in text, colour or position.
 | 6 | Slow in, slow out | Entering: `ease-out`. Leaving: `ease-in`. Travelling across the screen: `ease-in-out`. | `linear` only for a progress rail or a spinner. |
 | 7 | Arcs | A card sent to a column more than one away follows a curve (translate on x with an offset ease on y). | Everything else is a straight line. The theme reveal is already an arc. |
 | 8 | Secondary action | A count ticking while a card lands; a dot appearing on the rail. | One supporting motion per primary one. It never delays the primary, and it is never the only signal. |
-| 9 | Snappy timing | Feedback within 100ms of input; 150ms colour and hover; 200ms layout; 300ms is the ceiling. | Over 300ms needs a reason, and a standing exception has to be listed here — see *The three numbers past the ceiling*. |
-| 10 | Exaggerated feedback | Make the *size* of a result larger, not its duration: a rejected field shakes ±4px for 240ms. A save confirms on the button itself. | Always paired with the `--danger` edge and message. Under reduced motion, only the edge and the message remain. |
+| 9 | Snappy timing | Start at 100ms for feedback, 150ms for colour and hover, 200ms for layout. | None of those is a limit. The component decides its durations, and a skill may set them; what is not allowed is a duration nobody chose. |
+| 10 | Exaggerated feedback | Make the *size* of a result larger, not its duration: a rejected field shakes ±4px. A save confirms on the button itself. | Always paired with the `--danger` edge and message. Under reduced motion, only the edge and the message remain. |
 
-### The three numbers past the ceiling
+### The three numbers that are longer than the rest
 
-Principle 9 caps a transition at 300ms. Three numbers in the tree are longer, and
-each is a named exception rather than a drift:
+Nothing here caps a transition, so these are not exceptions to a ceiling — they are
+the longest durations in the tree, listed because a reader will meet them and
+should know why each is long:
 
 | Number | Where | Why it is allowed |
 |---|---|---|
@@ -465,7 +469,8 @@ each is a named exception rather than a drift:
 | 700ms | a marketing section arriving (`features/marketing/motion` → `DURATION.reveal`) | it is read once on the way past and never holds up an interaction; a 300ms band reads as a twitch at that size |
 | 1400ms | the demo's pause on its payoff (`DURATION.hold`) | it is not a transition — it is how long a loop looks at the thing it just did |
 
-A fourth number needs a row here before it ships.
+A fourth number this long needs a row here before it ships — not because a limit
+forbids it, but because the next reader should not have to guess why.
 
 Two consequences worth stating. **Squash & stretch does not contradict "nothing
 scales on entry":** it is feedback to an action, and an entry is not one. And
@@ -489,7 +494,29 @@ two disagree, this table is the answer.
 
 ## Layout
 
-A fixed rail on the left (256px, or 72px collapsed), a 56px navbar that blurs as content scrolls beneath it, and one scrolling content column. The rail is the page colour, separated by a hairline — it is not a panel. Below `md` the rail becomes a sheet and the navbar keeps the menu affordance; nothing else in the layout changes.
+Two layouts ship side by side, chosen by a flag (`?shell=1`, or `kanban.shell` in
+localStorage; `?shell=0` overrides for a session). The old one is still the
+default until the shell has run in the wild.
+
+**The shell.** The rail, the board and the column are three panes of a resizable
+group, and one writer decides their widths (`useShellLayout` →
+`Group.setLayout()`). The numbers live in `lib/shellLayout.ts`: rail 220 / 280 /
+420 with a 72px icon strip, a 420px board floor, column 320 / 420 / 600. A release
+within 32px of a floor means the floor; past that a rail becomes the strip and a
+column closes. The rail has three modes — `collapsed`, `expanded`, `hidden` — and
+a hover preview is a flag, not a mode: it opens over the page at the width the
+rail is stored at, reserves nothing, and ends 140ms after the pointer leaves it.
+The navbar belongs to the board's column, fixed to the top and bounded by the two
+pane widths; its surface is a gradient that fades upward rather than a border, and
+at full width there is no bar. Dividers are hairlines: the column's edge is always
+drawn, the rail's edge is not, and both grow a 2px gradient line under the pointer
+or during a drag. The shell is exactly one viewport tall (`h-dvh`), so only the
+board scrolls.
+
+**The old layout.** A fixed rail on the left (240–420px, 288 by default, or a 72px
+strip), a 56px navbar offset by the rail and the column, and one scrolling page.
+The panes are `fixed` and driven by CSS variables. Below `md` the rail becomes a
+sheet and the navbar keeps the menu affordance.
 
 Content max-widths are per-route rather than global: a board is as wide as the viewport because columns are the unit of work, while settings and marketing pages cap at a reading width.
 
