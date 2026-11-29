@@ -11,6 +11,7 @@ DESIGN.md                 what it looks like
 styles/tokens.css         the values, dark on :root
 styles/theme.css          the same values, light on .light-theme, plus @theme
 styles/components.css     the shared recipes: .m-btn, .m-btn-outline, .m-btn-ghost
+motion/polishing.css      the motion scale: duration, easing, distance, scale, blur
 ```
 
 A design skill sits **below** all four. It can improve a surface that follows
