@@ -1,0 +1,159 @@
+/* ── Polishing tokens ────────────────────────────────────────────────────────
+ *
+ * The motion scale from `transitions-polish` (transitions.dev), adapted to this
+ * repo. It exists so a transition's duration, easing, distance, scale and blur
+ * are chosen by **what the motion does**, not by the nearest number that looks
+ * about right — the skill's core doctrine, and the reason the same 150ms was
+ * written out in a dozen components before.
+ *
+ * Three things are deliberately not the skill's file:
+ *
+ * 1. **Durations stop at 300ms.** The skill's scale runs to 500ms because its
+ *    reference app has panels, toasts and success checks at that size. Here
+ *    `DESIGN.md` → *Motion principles* #9 caps a transition at 300ms, and the
+ *    three numbers past that ceiling are listed there and nowhere else. A token
+ *    that quietly allowed 400ms would be a fourth exception nobody agreed to.
+ *
+ * 2. **No colour tokens.** The skill ships `--like-color`, `--shimmer-base`,
+ *    `--tabs-pill-bg` and friends as hex literals. Colour here comes from
+ *    `tokens.css` and nowhere else (`lint:colors`), so a component that needs a
+ *    shimmer or a like-button takes the colour from the palette and only the
+ *    motion from this file.
+ *
+ * 3. **Only the groups this app has a surface for.** The scale below covers
+ *    tooltip, dropdown, modal, panel, toast, tabs, skeleton, avatar group, error
+ *    shake, text swap and the number pop. The rest of the skill's groups
+ *    (like button, matrix loader, reasoning stream, …) are for components that
+ *    do not exist here yet; adding one means adding its group, not copying the
+ *    whole file.
+ *
+ * Usage is `var(--duration-fast)`, `var(--ease-smooth-out)`, and so on. Every
+ * transition that reads one of these still carries `motion-reduce:transition-none`
+ * or sits inside the reduce block at the bottom of this file.
+ * ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Durations — the ceiling is 300ms; `medium` and `slow` both sit on it. */
+  --duration-stagger: 40ms; /* per-item offset; total stagger stays under 300ms */
+  --duration-micro: 80ms; /* tooltip intent delay, shake segment */
+  --duration-quick: 150ms; /* a close, a text swap, a tooltip appearing */
+  --duration-fast: 250ms; /* an open, tabs sliding, a page slide */
+  --duration-medium: 300ms; /* panel close, toast close — the ceiling */
+  --duration-slow: 300ms; /* panel open, skeleton reveal — the ceiling */
+
+  /* Easings */
+  --ease-smooth-out: cubic-bezier(
+    0.22,
+    1,
+    0.36,
+    1
+  ); /* the default for surface motion */
+  --ease-in-out: ease-in-out; /* icon swap, text swap, skeleton */
+  --ease-out: ease-out; /* tooltip */
+  --ease-linear: linear; /* shimmer, pulse, spinner */
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1); /* a badge arriving */
+  --ease-bounce-strong: cubic-bezier(
+    0.34,
+    3.85,
+    0.64,
+    1
+  ); /* a hover returning */
+
+  /* Distances */
+  --distance-micro: 4px; /* a text swap */
+  --distance-small: 6px; /* a shake segment */
+  --distance-base: 8px; /* a page slide, a badge reveal */
+  --distance-medium: 12px; /* a text reveal */
+
+  /* Pre-scales — the value a surface starts from, always settling to 1 */
+  --scale-large: 0.96; /* a modal */
+  --scale-medium: 0.97; /* a dropdown */
+  --scale-small: 0.98; /* a tooltip */
+  --scale-tiny: 0.99; /* a dropdown closing */
+
+  /* Blur — the value a surface starts from, always settling to 0 */
+  --blur-small: 2px; /* panel, icon swap, text swap, skeleton */
+  --blur-medium: 3px; /* page slide, text reveal */
+
+  /* Tooltip */
+  --tt-in-dur: var(--duration-quick);
+  --tt-out-dur: 50ms; /* dismissal is instant; never delay a close */
+  --tt-scale: var(--scale-small);
+  --tt-delay: var(--duration-micro); /* filters a cursor passing through */
+  --tt-move-dur: 160ms;
+
+  /* Dropdown and modal — the open/close asymmetry from the skill */
+  --dropdown-open-dur: var(--duration-fast);
+  --dropdown-close-dur: var(--duration-quick);
+  --modal-open-dur: var(--duration-fast);
+  --modal-close-dur: var(--duration-quick);
+
+  /* Panel — open slower than close, both under the ceiling */
+  --panel-open-dur: var(--duration-medium);
+  --panel-close-dur: var(--duration-fast);
+  --panel-translate-y: 100px;
+  --panel-blur: var(--blur-small);
+
+  /* Toast */
+  --toast-open: var(--duration-fast);
+  --toast-close: var(--duration-quick);
+  --toast-distance: 16px;
+  --toast-blur: var(--blur-small);
+  --toast-scale: var(--scale-medium);
+
+  /* Tabs — one reversible motion, so both ways are the same */
+  --tabs-dur: var(--duration-fast);
+
+  /* Icon swap and text swap */
+  --icon-swap-dur: var(--duration-fast);
+  --icon-swap-blur: var(--blur-small);
+  --text-swap-dur: var(--duration-quick);
+  --text-swap-translate-y: var(--distance-micro);
+  --text-swap-blur: var(--blur-small);
+
+  /* Skeleton */
+  --pulse-dur: 1000ms; /* a loop, not a transition — outside the ceiling by nature */
+  --reveal-dur: var(--duration-medium);
+  --reveal-blur: var(--blur-small);
+
+  /* Avatar group — hover in is quick, the return settles */
+  --avatar-lift: -4px;
+  --avatar-dur: var(--duration-fast);
+  --avatar-scale: 1.04; /* DESIGN.md #5 keeps an overshoot at 4% */
+  --avatar-falloff: 0.45;
+  --avatar-ease-in: var(--ease-smooth-out);
+  --avatar-ease-out: var(--ease-bounce-strong);
+
+  /* Error shake — two segments, then the edge and the message carry it */
+  --shake-distance: 4px; /* DESIGN.md #10 says ±4px, not the skill's 6px */
+  --shake-overshoot: 4px;
+  --shake-dur-a: var(--duration-micro);
+  --shake-dur-b: 60ms;
+
+  /* Number pop — the demo's counters */
+  --digit-dur: var(--duration-fast);
+  --digit-stagger: var(--duration-stagger);
+  --digit-distance: 8px;
+  --digit-blur: var(--blur-small);
+}
+
+/* The whole scale collapses when the reader asked for less motion. This is the
+   one place it is written, so a component that reads a token does not have to
+   remember its own reduce rule — `DESIGN.md` #9 and `docs/component-creation.md`
+   §7 both ask for it. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-stagger: 0ms;
+    --duration-micro: 0ms;
+    --duration-quick: 0ms;
+    --duration-fast: 0ms;
+    --duration-medium: 0ms;
+    --duration-slow: 0ms;
+    --tt-move-dur: 0ms;
+    --pulse-dur: 0ms;
+    --avatar-lift: 0px;
+    --shake-distance: 0px;
+    --shake-overshoot: 0px;
+    --digit-distance: 0px;
+  }
+}

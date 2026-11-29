@@ -474,6 +474,12 @@ slower software, a larger one reads as a clearer answer.
 
 A component that cannot say which question its motion answers has none.
 
+The numbers above are spent through `motion/polishing.css`, the motion scale
+adapted from `transitions-polish`: `var(--duration-fast)`, `var(--ease-smooth-out)`,
+`var(--distance-base)`. Its durations stop at the 300ms ceiling, and its
+`prefers-reduced-motion` block zeroes them in one place rather than in every
+component.
+
 The reference behind these ten is `Animation Principles - Deep Dive`
 (`dylantarre/animation-principles`), which carries all twelve of Disney's
 principles with their technical numbers. Two of them do not travel: *Solid
