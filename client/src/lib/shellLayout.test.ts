@@ -8,7 +8,7 @@ import {
   toggleRail,
 } from "./shellCommands";
 import {
-  computeLayout,
+  computeLayouts,
   fitsBoth,
   giveWay,
   settleDrag,
@@ -27,6 +27,67 @@ const open = (over: Partial<ShellState> = {}): ShellState => ({
 });
 
 const px = (pct: number, group: number) => (pct / 100) * group;
+
+/**
+ * The two groups flattened into the three percentages of the whole shell.
+ *
+ * The shell is two groups now — `sidebar | main`, and inside `main` the board beside
+ * the column — but what a reader sees is still three widths adding to 100. These
+ * helpers do that conversion once, so the tests below can go on asking about the
+ * widths instead of about the nesting.
+ */
+const flat = (groupPx: number, s: ShellState) => {
+  const { outer, inner } = computeLayouts(groupPx, s);
+  const mainPx = px(outer.main, groupPx);
+
+  return {
+    leftPanel: outer.sidebar,
+    centreLayout: (px(inner.centre, mainPx) / groupPx) * 100,
+    rightPanel: (px(inner.right, mainPx) / groupPx) * 100,
+  };
+};
+
+/** The old three-pane entry point, in terms of the two groups. */
+const computeLayout = (groupPx: number, s: ShellState) => flat(groupPx, s);
+
+/**
+ * A finished drag, in the shape the shell settles it.
+ *
+ * The edge says which group reported: the rail's divider is the outer group's, the
+ * column's divider is the inner group's.
+ */
+const settle = (
+  groupPx: number,
+  layout: { leftPanel: number; centreLayout: number; rightPanel: number },
+  edge: "left" | "right",
+) => {
+  const railPx = px(layout.leftPanel, groupPx);
+  const mainPx = groupPx - railPx;
+
+  /* The outer group divides the whole shell; the inner one divides `main`, so a
+     width has to be re-expressed before the settle reads it. The board's own number
+     is what these tests vary, so the column is derived from it. */
+  if (edge === "left") {
+    return settleDrag(
+      groupPx,
+      mainPx,
+      { sidebar: layout.leftPanel },
+      "outer",
+      edge,
+    );
+  }
+
+  const centre = px(layout.centreLayout, groupPx);
+  const column = Math.max(0, mainPx - centre);
+
+  return settleDrag(
+    groupPx,
+    mainPx,
+    { right: mainPx > 0 ? (column / mainPx) * 100 : 0 },
+    "inner",
+    edge,
+  );
+};
 
 describe("computeLayout", () => {
   it("always sums to 100 and puts the remainder in the board", () => {
@@ -180,11 +241,13 @@ describe("settleDrag", () => {
   });
 
   it("changes nothing when no separator was touched", () => {
-    expect(settleDrag(1280, at(1280, 280, 400), null, open())).toEqual({});
+    expect(settleDrag(1280, 1000, at(1280, 280, 400), "outer", null)).toEqual(
+      {},
+    );
   });
 
   it("stores the rail's width when the left edge is dragged", () => {
-    expect(settleDrag(1280, at(1280, 320, 400), "left", open())).toEqual({
+    expect(settle(1280, at(1280, 320, 400), "left")).toEqual({
       railOpen: true,
       railCollapsed: false,
       railPx: 320,
@@ -193,7 +256,7 @@ describe("settleDrag", () => {
 
   it("stops the rail at its floor when it is dragged to nothing", () => {
     /* A drag is not a command: it runs out of room at the floor and stays there. */
-    expect(settleDrag(1280, at(1280, 0, 400), "left", open())).toEqual({
+    expect(settle(1280, at(1280, 0, 400), "left")).toEqual({
       railOpen: true,
       railCollapsed: false,
       railPx: SHELL.left.min,
@@ -203,7 +266,7 @@ describe("settleDrag", () => {
   it("lands on the floor, not on the strip, between the two", () => {
     /* The strip is left to `toggleRail` and the mode menu, so a gesture cannot land
        on it by accident — it lands on the floor instead. */
-    expect(settleDrag(1280, at(1280, 120, 400), "left", open())).toEqual({
+    expect(settle(1280, at(1280, 120, 400), "left")).toEqual({
       railOpen: true,
       railCollapsed: false,
       railPx: SHELL.left.min,
@@ -212,7 +275,7 @@ describe("settleDrag", () => {
 
   it("stores the column's width and never the rail's (F2)", () => {
     /* The drag pushed the rail narrower; only the grabbed edge is stored. */
-    const settled = settleDrag(1280, at(1280, 210, 460), "right", open());
+    const settled = settle(1280, at(1280, 210, 460), "right");
     expect(settled).toEqual({
       columnOpen: true,
       fullWidth: false,
@@ -238,7 +301,7 @@ describe("settleDrag", () => {
       rightPanel: (400 / w) * 100,
     };
 
-    expect(settleDrag(w, layout, "left", open())).toEqual({
+    expect(settle(w, layout, "left")).toEqual({
       railOpen: true,
       railCollapsed: false,
       railPx: SHELL.left.min,
@@ -253,7 +316,7 @@ describe("settleDrag", () => {
       rightPanel: (400 / w) * 100,
     };
 
-    expect(settleDrag(w, layout, "left", open())).toEqual({
+    expect(settle(w, layout, "left")).toEqual({
       railOpen: true,
       railCollapsed: false,
       railPx: SHELL.left.min,
@@ -268,7 +331,7 @@ describe("settleDrag", () => {
       rightPanel: (400 / w) * 100,
     };
 
-    expect(settleDrag(w, layout, "left", open())).toEqual({
+    expect(settle(w, layout, "left")).toEqual({
       railOpen: true,
       railCollapsed: false,
       railPx: SHELL.left.min,
@@ -320,7 +383,7 @@ describe("settleDrag", () => {
       rightPanel: ((w - 280 - 380) / w) * 100,
     };
 
-    expect(settleDrag(w, layout, "right", open())).toEqual({
+    expect(settle(w, layout, "right")).toEqual({
       columnOpen: true,
       fullWidth: false,
       columnPx: SHELL.right.max,
@@ -335,7 +398,7 @@ describe("settleDrag", () => {
       rightPanel: ((w - 280 - 350) / w) * 100,
     };
 
-    expect(settleDrag(w, layout, "right", open())).toEqual({
+    expect(settle(w, layout, "right")).toEqual({
       columnOpen: true,
       fullWidth: true,
     });
@@ -349,7 +412,7 @@ describe("settleDrag", () => {
       rightPanel: (310 / w) * 100, // 10px under 320
     };
 
-    expect(settleDrag(w, layout, "right", open())).toEqual({
+    expect(settle(w, layout, "right")).toEqual({
       columnOpen: true,
       fullWidth: false,
       columnPx: SHELL.right.min,
@@ -364,7 +427,7 @@ describe("settleDrag", () => {
       rightPanel: (280 / w) * 100, // 40px under: past the slop
     };
 
-    expect(settleDrag(w, layout, "right", open())).toEqual({
+    expect(settle(w, layout, "right")).toEqual({
       columnOpen: true,
       fullWidth: false,
       columnPx: SHELL.right.min,
@@ -378,7 +441,7 @@ describe("settleDrag", () => {
       centreLayout: (300 / w) * 100, // below 400
       rightPanel: ((w - 280 - 300) / w) * 100,
     };
-    expect(settleDrag(w, layout, "right", open())).toEqual({
+    expect(settle(w, layout, "right")).toEqual({
       columnOpen: true,
       fullWidth: true,
     });
@@ -391,7 +454,7 @@ describe("settleDrag", () => {
       centreLayout: ((w - 280 - 200) / w) * 100,
       rightPanel: (200 / w) * 100,
     };
-    expect(settleDrag(w, layout, "right", open())).toEqual({
+    expect(settle(w, layout, "right")).toEqual({
       columnOpen: true,
       fullWidth: false,
       columnPx: SHELL.right.min,
@@ -399,7 +462,7 @@ describe("settleDrag", () => {
   });
 
   it("ignores a drag before the group is measured", () => {
-    expect(settleDrag(0, at(1280, 280, 400), "left", open())).toEqual({});
+    expect(settle(0, at(1280, 280, 400), "left")).toEqual({});
   });
 });
 

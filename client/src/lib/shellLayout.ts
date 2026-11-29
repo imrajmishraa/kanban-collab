@@ -1,20 +1,15 @@
 /**
- * The shell's layout as a pure function.
+ * The shell's numbers, and the two groups that hold them.
  *
- * Why this exists: every failure in the brief (F1–F4) had one cause. Four
- * different things wrote the layout — `expand()`, `resize()`, a dynamic
- * `maxSize`, and rules that read a measured width back into a mode — and each of
- * them re-lays the group out on its own, so they raced.
+ * The layout is **two groups, not one**. The rail is the only pane next to the main
+ * area, so the outer group is `sidebar | main`; the column lives *inside* the main
+ * area, so a nested group holds `centre | right`. That is the shape the product has
+ * — the column is part of the board's world, not a third sibling of the rail — and
+ * it is why a drag on the rail cannot hand width to the column by accident.
  *
- * Here there is one question ("given this viewport and what the reader chose,
- * what are the three widths?") and one answer, applied in a single
- * `Group.setLayout()` call.
- *
- * Nothing in this file imports React or the library, so it is unit-testable.
- *
- * Numbers are Layout.md §3. They are pixels because a floor that changes with the
- * window is not a floor: a `"55%"` ceiling left the rail 176px at 1280 and the
- * rail needs 200.
+ * The library works in percentages of whatever group a panel is in, so the maths is
+ * done in **pixels** here and converted once, at the edge, per group. Nothing else
+ * in the app reads a percentage.
  */
 
 export const SHELL = {
@@ -26,21 +21,31 @@ export const SHELL = {
 
 export type ShellConfig = typeof SHELL;
 
-export type PaneId = "leftPanel" | "centreLayout" | "rightPanel";
+/** The outer group: the rail, and everything else. */
+export type OuterId = "sidebar" | "main";
+/** The inner group, inside `main`: the board, and the column that reads it. */
+export type InnerId = "centre" | "right";
 
-/** Panel id → percentage of the group (0..100), the shape `setLayout` takes. */
-export type Layout = Record<PaneId, number>;
+/** The library's own layout shape, re-exported so callers import one module. */
+export type { Layout } from "react-resizable-panels";
+
+export type OuterLayout = Record<OuterId, number>;
+export type InnerLayout = Record<InnerId, number>;
+
+/** Both groups at once — what one `computeLayouts` answers. */
+export interface ShellLayouts {
+  outer: OuterLayout;
+  inner: InnerLayout;
+}
 
 /**
  * What the reader chose.
  *
  * Widths are the *intended* open widths in px and are never 0 and never derived
- * from what the library happened to report: they change only when the reader
- * drags (`settleDrag`) or on an explicit command.
+ * from what the library happened to report: they change only when the reader drags
+ * (`settleDrag`) or on an explicit command.
  *
  * `railCollapsed` is the icon strip — open, but narrower than the open floor.
- * The library's `minSize` for the rail is therefore `left.collapsed`; the 200px
- * open floor is this model's rule, not a constraint the library knows about.
  */
 export type ShellState = {
   railOpen: boolean;
@@ -48,7 +53,7 @@ export type ShellState = {
   railPx: number;
   columnOpen: boolean;
   columnPx: number;
-  /** The column takes `group − rail` and the board collapses. */
+  /** The column takes the whole main area and the board collapses. */
   fullWidth: boolean;
 };
 
@@ -57,48 +62,24 @@ export type Edge = "left" | "right";
 export const clamp = (n: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, n));
 
-/** Percentages that always sum to exactly 100: the board takes the remainder. */
-export function toLayout(
-  groupPx: number,
-  railPx: number,
-  columnPx: number,
-): Layout {
-  const left = (railPx / groupPx) * 100;
-  const right = (columnPx / groupPx) * 100;
-
-  return {
-    leftPanel: left,
-    centreLayout: Math.max(0, 100 - left - right),
-    rightPanel: right,
-  };
-}
-
-/** The width the rail takes: nothing, the icon strip, or the reader's choice. */
+/** The rail's width in px: 0 when it is off the page, the strip when collapsed. */
 export function railWidth(s: ShellState, c: ShellConfig = SHELL): number {
   if (!s.railOpen) return 0;
-  if (s.railCollapsed) return c.left.collapsed;
-
-  return clamp(s.railPx, c.left.min, c.left.max);
+  return s.railCollapsed
+    ? c.left.collapsed
+    : clamp(s.railPx, c.left.min, c.left.max);
 }
 
-/**
- * Can the rail and the column both be open at this width, with the board at its
- * floor? When this is false a command must close one of them *before* asking for
- * a layout: the group cannot satisfy every `minSize` at once, and the library's
- * answer to an unsatisfiable request is to do nothing (F3).
- */
+/** Can both side panes sit beside the board's floor? */
 export function fitsBoth(groupPx: number, c: ShellConfig = SHELL): boolean {
-  return fitsWithRail(groupPx, c.left.min, c);
+  return c.left.min + c.centre.min + c.right.min <= groupPx;
 }
 
 /**
- * The same question, for a rail that is a known width.
+ * Can the rail, the board's floor and the column's floor all sit in this group?
  *
- * `fitsBoth` answers it for the rail's floor, which is only right when the rail is
- * about to open at its minimum. Asked of a *collapsed* rail it is too strict — the
- * 72px strip leaves room the 200px floor does not, so a column that fits was
- * refused; asked of a rail reopening at a stored 280 it is too loose, and the
- * library answered an unsatisfiable request by doing nothing (F3).
+ * The column is counted even when it is closed: a command that opens the rail has to
+ * leave room for the column that may follow, or the two commands fight.
  */
 export function fitsWithRail(
   groupPx: number,
@@ -108,26 +89,80 @@ export function fitsWithRail(
   return groupPx >= railPx + c.centre.min + c.right.min;
 }
 
+/** Percentages that always sum to exactly 100: the other pane takes the remainder. */
+const share = (px: number, total: number) =>
+  total > 0 ? clamp((px / total) * 100, 0, 100) : 0;
+
+export function toOuterLayout(railPx: number, groupPx: number): OuterLayout {
+  const sidebar = share(railPx, groupPx);
+  return { sidebar, main: Math.max(0, 100 - sidebar) };
+}
+
+export function toInnerLayout(columnPx: number, mainPx: number): InnerLayout {
+  const right = share(columnPx, mainPx);
+  return { right, centre: Math.max(0, 100 - right) };
+}
+
 /**
- * The three widths for this viewport and these choices.
+ * Both groups, from what the reader chose.
  *
- * - A closed pane is 0 (a collapsed pane, not an unmounted one).
- * - Reopening a pane gives back the width the reader last had.
- * - Full width: the column takes everything the rail leaves; the board is 0.
- * - If the stored widths do not fit, the column gives way first and then the
- *   rail, each only down to its own floor. The board's floor is never spent, and
- *   the stored widths are never rewritten by this squeeze.
+ * The board's floor is the only rule that can move a width the reader did not
+ * touch: when the rail and the column together would leave less than `centre.min`,
+ * the column gives first and the rail second, because the column is the pane that
+ * was opened most recently and the rail is the one the reader has been living with.
  */
+export function computeLayouts(
+  groupPx: number,
+  s: ShellState,
+  c: ShellConfig = SHELL,
+): ShellLayouts {
+  if (!(groupPx > 0)) {
+    throw new RangeError("computeLayouts needs a measured group width");
+  }
+
+  let rail = railWidth(s, c);
+  let column = s.columnOpen ? clamp(s.columnPx, c.right.min, c.right.max) : 0;
+
+  if (s.columnOpen && s.fullWidth) {
+    column = Math.max(0, groupPx - rail);
+  } else {
+    let over = rail + column + c.centre.min - groupPx;
+
+    if (over > 0 && column > 0) {
+      const give = Math.min(over, column - c.right.min);
+      column -= give;
+      over -= give;
+    }
+
+    if (over > 0 && rail > 0) {
+      const floor = s.railCollapsed ? c.left.collapsed : c.left.min;
+      rail -= Math.min(over, Math.max(0, rail - floor));
+    }
+  }
+
+  const main = Math.max(0, groupPx - rail);
+
+  return {
+    outer: toOuterLayout(rail, groupPx),
+    inner: toInnerLayout(column, main),
+  };
+}
+
+/** The first frame's pixel sizes, before anything is measured. */
+export function initialSizes(s: ShellState, c: ShellConfig = SHELL) {
+  return {
+    rail: railWidth(s, c),
+    column: s.columnOpen ? clamp(s.columnPx, c.right.min, c.right.max) : 0,
+  };
+}
+
 /**
- * Whose width gives way while a divider is being dragged.
+ * The width a drag may take from the pane at the other end.
  *
- * The library only resizes the two panes beside the divider it is moving, so a
- * rail dragged wider eats the board and nothing else. The board has a floor, and
- * the pane at the other end has slack: this is the pure answer to "take it from
- * there instead", so the drag never has to stop dead.
- *
- * Returns the corrected `left`/`right` in pixels, or `null` when the board is
- * still above its floor and nothing has to move.
+ * A drag can run the board into its floor: the library only resizes the two panes
+ * beside the divider it is moving, so the board would simply stop. While a divider
+ * is held, the pane at the other end gives way instead — this decides how much, and
+ * the shell writes both groups back.
  */
 export function giveWay(
   groupPx: number,
@@ -158,80 +193,34 @@ export function giveWay(
     : { left: px.left - take, right: px.right };
 }
 
-export function computeLayout(
-  groupPx: number,
-  s: ShellState,
-  c: ShellConfig = SHELL,
-): Layout {
-  if (!(groupPx > 0)) {
-    throw new RangeError("computeLayout needs a measured group width");
-  }
-
-  let rail = railWidth(s, c);
-  let column = s.columnOpen ? clamp(s.columnPx, c.right.min, c.right.max) : 0;
-
-  if (s.columnOpen && s.fullWidth) {
-    return toLayout(groupPx, rail, groupPx - rail);
-  }
-
-  let over = rail + column + c.centre.min - groupPx;
-
-  if (over > 0 && column > 0) {
-    const give = Math.min(over, column - c.right.min);
-    column -= give;
-    over -= give;
-  }
-
-  if (over > 0 && rail > 0) {
-    const floor = s.railCollapsed ? c.left.collapsed : c.left.min;
-    rail -= Math.min(over, Math.max(0, rail - floor));
-  }
-
-  return toLayout(groupPx, rail, column);
-}
-
 /**
- * Turn the layout the library settled on after a *user* drag into a change to the
- * stored choices.
+ * What a finished drag means, in the state the store keeps.
  *
- * Only the pane on the edge the reader grabbed may change its stored width: a
- * drag that pushed through to a neighbour must not rewrite the neighbour's
- * choice (that was F2 — the rail "coming back at its minimum"). The caller
- * re-applies `computeLayout` afterwards, which puts the neighbour back.
+ * A drag never hides a pane: it stops at the floor and stays open. Hiding is a
+ * command's business (⌘B, ⌘J, the mode menu, the navbar's rail button), because a
+ * gesture that runs out of room is not a reader asking for the pane to go away.
  *
- * `edge` is the separator the reader last touched; `null` (nothing touched yet)
- * changes nothing.
+ * @param groupPx  the measured width of the group that reported the drag
+ * @param mainPx   the measured width of `main`, which the inner group divides
+ * @param layout   the percentages that group reported
+ * @param which    which group reported — `outer` for the rail's divider
  */
 export function settleDrag(
   groupPx: number,
-  layout: Layout,
+  mainPx: number,
+  layout: Record<string, number>,
+  which: "outer" | "inner",
   edge: Edge | null,
-  s: ShellState,
   c: ShellConfig = SHELL,
 ): Partial<ShellState> {
-  if (!edge || !(groupPx > 0)) return {};
+  if (!edge) return {};
 
-  /*
-   * How far past a floor a release may land and still mean "the floor".
-   *
-   * Every pane's `minSize` is 0, so the library never stops a drag; the model is
-   * the only thing deciding that a gesture meant something else. At zero tolerance a
-   * board released 20px under its floor flipped the column to full width, and a
-   * column released 10px under 320 closed itself — two large consequences for a
-   * small overshoot.
-   */
   const SLOP = 32;
-  const px = (id: PaneId) => (layout[id] / 100) * groupPx;
 
-  if (edge === "left") {
-    const rail = px("leftPanel");
+  if (which === "outer" || edge === "left") {
+    if (!(groupPx > 0)) return {};
+    const rail = ((layout.sidebar ?? 0) / 100) * groupPx;
 
-    /*
-     * A drag never hides the rail. It stops at the floor and stays open — hiding is
-     * a command's business (⌘B, the mode menu, the navbar's rail button), because a
-     * gesture that runs out of room is not the same as a reader asking for the rail
-     * to go away. Under the floor, the release means the floor.
-     */
     return {
       railOpen: true,
       railCollapsed: false,
@@ -239,11 +228,10 @@ export function settleDrag(
     };
   }
 
-  const column = px("rightPanel");
-  const centre = px("centreLayout");
+  if (!(mainPx > 0)) return {};
+  const column = ((layout.right ?? 0) / 100) * mainPx;
 
-  /* The same rule on the other side: the column stops at its floor, it does not
-     close itself. Closing is ⌘J's job. */
+  /* The column stops at its floor; it does not close itself. */
   if (column < c.right.min - SLOP) {
     return { columnOpen: true, fullWidth: false, columnPx: c.right.min };
   }
@@ -251,7 +239,7 @@ export function settleDrag(
   /* The board was pushed below its floor, which a collapsible pane does by
      collapsing. That is the "drag past the stop" gesture: flip to full width and
      keep the old `columnPx`, so leaving full width restores it. */
-  if (centre < c.centre.min - SLOP) {
+  if (mainPx - column < c.centre.min - SLOP) {
     return { columnOpen: true, fullWidth: true };
   }
 
@@ -262,25 +250,13 @@ export function settleDrag(
   };
 }
 
-/** Initial `defaultSize`s in px for the panels (a number is pixels in v4). */
-export function initialSizes(s: ShellState, c: ShellConfig = SHELL) {
-  return {
-    rail: railWidth(s, c),
-    column: s.columnOpen ? clamp(s.columnPx, c.right.min, c.right.max) : 0,
-  };
-}
-
-/**
- * Dev diagnostic: `setLayout` returns the layout it actually applied after
- * validation. If that differs from what was asked for, a constraint won — which
- * used to be a silent no-op (F3) and is now a console warning.
- */
-export function divergence(want: Layout, got: Record<string, number>): number {
-  return Math.max(
-    ...(Object.keys(want) as PaneId[]).map((id) =>
-      Math.abs(want[id] - (got[id] ?? 0)),
-    ),
+/** How far the library's answer is from the one we asked for, in percentage points. */
+export function divergence(
+  want: Record<string, number>,
+  got: Record<string, number>,
+): number {
+  return Object.keys(want).reduce(
+    (worst, id) => Math.max(worst, Math.abs((want[id] ?? 0) - (got[id] ?? 0))),
+    0,
   );
 }
-
-/* ── Commands ─────────────────────────────────────────────────────────────── */

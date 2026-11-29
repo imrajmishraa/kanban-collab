@@ -16,7 +16,7 @@ import { usePaneChrome } from "./PaneChromeContext";
  * The preview overlay itself is not here. A hidden rail is a 0px pane and the
  * pane clips, so the overlay has to live outside the group; the shell draws it.
  */
-export default function LeftPanelLayout() {
+export default function SidebarPanelLayout() {
   const { initial, separatorProps, setResizing } = usePaneChrome();
 
   const mode = useAppConfig((s) => s.appearance.sidebar.mode);
@@ -31,7 +31,7 @@ export default function LeftPanelLayout() {
   return (
     <>
       <Panel
-        id="leftPanel"
+        id="sidebar"
         defaultSize={initial.rail}
         minSize={0}
         maxSize={SHELL.left.max}
@@ -40,11 +40,7 @@ export default function LeftPanelLayout() {
         /* Pixels, because the model is in pixels: a rail at 280 stays 280 when the
            window grows, instead of scaling with the group. */
         groupResizeBehavior="preserve-pixel-size"
-        /*
-         * The stops a drag lands on: off the page, the floor, the default, the
-         * ceiling. 0 is in the list on purpose — without it a release under the
-         * floor would snap up to 220 and the rail could never be dragged away.
-         */
+        /* The stops a drag lands on: the floor, the default, the ceiling. */
         snapSizes={[SHELL.left.min, SHELL.left.default, SHELL.left.max]}
         className="min-w-0 overflow-hidden"
       >
@@ -79,7 +75,7 @@ export default function LeftPanelLayout() {
            beats every Tailwind `@layer utilities` class. */
         style={{ cursor: open ? "col-resize" : undefined }}
         aria-label="Resize the rail"
-        aria-controls="leftPanel"
+        aria-controls="sidebar"
         aria-valuenow={useAppConfig.getState().appearance.sidebar.width}
         aria-valuemin={collapsed ? SHELL.left.collapsed : SHELL.left.min}
         aria-valuemax={SHELL.left.max}

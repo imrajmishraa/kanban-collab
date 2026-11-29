@@ -33,7 +33,7 @@ export default function RightPanelLayout() {
         className={dividerClass(open)}
         style={{ cursor: open ? "col-resize" : undefined }}
         aria-label="Resize the column"
-        aria-controls="rightPanel"
+        aria-controls="right"
         aria-valuenow={width}
         aria-valuemin={SHELL.right.min}
         aria-valuemax={SHELL.right.max}
@@ -41,7 +41,7 @@ export default function RightPanelLayout() {
       />
 
       <Panel
-        id="rightPanel"
+        id="right"
         defaultSize={initial.column}
         minSize={0}
         maxSize="100%"

@@ -36,7 +36,7 @@ export default function CentrePanelLayout({
 
   return (
     <Panel
-      id="centreLayout"
+      id="centre"
       minSize={0}
       maxSize="100%"
       collapsible

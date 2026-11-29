@@ -9,7 +9,8 @@ import DashboardSidebar from "@/components/sidebar/DashboardSidebar";
 import { clampWidth } from "@/features/dashboard";
 import { useAppConfig } from "@/stores/appConfig";
 import { MOBILE_MAX_VIEWPORT } from "@/components/layout/panelMetrics";
-import { SHELL, giveWay, toLayout } from "@/lib/shellLayout";
+import { SHELL, giveWay } from "@/lib/shellLayout";
+import { v1ToLayout } from "@/layouts/v1Layout";
 import { useLayoutShellStore } from "@/layouts/stores/layoutShellStore";
 import { cancelClose, scheduleEnd, startPreview } from "@/layouts/railPreview";
 import { useShellLayout } from "@/layouts/useShellLayout";
@@ -172,10 +173,10 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
   );
 
   const {
-    groupRef,
+    outerRef: groupRef,
     groupEl,
     edgeRef,
-    onLayoutChanged,
+    onOuterChanged: onLayoutChanged,
     separatorProps,
     initial,
   } = useShellLayout({ state, commit, onWidth: report });
@@ -223,7 +224,7 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
       const given = giveWay(width, next, edge, state);
       if (!given) return;
 
-      groupRef.current?.setLayout(toLayout(width, given.left, given.right));
+      groupRef.current?.setLayout(v1ToLayout(width, given.left, given.right));
     },
     [groupEl, groupRef, edgeRef, state, onSizes],
   );

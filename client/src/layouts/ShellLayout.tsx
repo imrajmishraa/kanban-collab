@@ -1,18 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
 import { Group, useIsResizing, type Layout } from "react-resizable-panels";
 
 import DashboardSidebar from "@/components/sidebar/DashboardSidebar";
 import {
-  CentrePanelLayout,
-  LeftPanelLayout,
+  MainPanelLayout,
   PaneChromeContext,
-  RightPanelLayout,
+  SidebarPanelLayout,
 } from "@/components/layout/appLayout";
 import { MOBILE_MAX_VIEWPORT } from "@/components/layout/panelMetrics";
 import { clampWidth } from "@/features/dashboard";
-import { giveWay, toLayout } from "@/lib/shellLayout";
+import type { PaneChrome } from "@/components/layout/appLayout";
 import { useAppConfig } from "@/stores/appConfig";
 import { useLayoutShellStore } from "@/layouts/stores/layoutShellStore";
 import { cancelClose, scheduleEnd } from "@/layouts/railPreview";
@@ -29,22 +28,16 @@ interface ShellLayoutProps {
 /**
  * The shell's engine, and nothing else.
  *
- * What is here: the group, the one writer that applies the model's answer, the
- * measured pane widths, and the preview overlay that has to sit outside the group.
- * What is not here: the three panes. Each one draws its own `Panel` and
- * `Separator` in `components/layout/appLayout/`, reads its own slice of
- * `useAppConfig`, and knows nothing about its neighbours.
+ * Two groups: the rail beside the main area, and inside `main` the board beside the
+ * column. What is here: the outer group, the one writer that applies the model's
+ * answer to both groups, the measured widths, and the preview overlay that has to
+ * sit outside every group. What is not here: the panes — each draws its own `Panel`
+ * and `Separator` in `components/layout/appLayout/` and knows nothing of its
+ * neighbours.
  *
- * The layout is not written here either. `computeLayout` decides the three widths
- * from what the reader chose, and `useShellLayout` applies them in one
- * `Group.setLayout()`. Nothing in this file calls `expand()`, `resize()` or
- * `collapse()`, and nothing infers a mode from a measured width: those four
- * writers racing each other is what the brief's F1–F4 were.
- *
- * Constraints are constant and permissive (`minSize={0}`, `maxSize="100%"`) on
- * purpose. The library can then always satisfy a request, and the floors (220px
- * rail, 420px board, 320px column) are the model's rules rather than a constraint
- * it silently fails to meet.
+ * Nothing in this file calls `expand()`, `resize()` or `collapse()`, and nothing
+ * infers a mode from a measured width: those four writers racing each other is what
+ * the brief's F1–F4 were.
  */
 export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
   useShellShortcuts();
@@ -61,11 +54,8 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
   const level = useAppConfig((s) => s.layout.main.right.level);
 
   /*
-   * The hover preview: a second sidebar outside the group, because a hidden rail is
-   * a 0px pane and the pane's `overflow-hidden` would clip a preview inside it. The
-   * timing (grace, cooldown, where to return to) lives in `railPreview.ts`, because
-   * the navbar's icon starts a preview and the overlay ends it — two components,
-   * one controller.
+   * The hover preview: a second sidebar outside the groups, because a hidden rail is
+   * a 0px pane and the pane's `overflow-hidden` would clip a preview inside it.
    */
   const previewing = useAppConfig((s) => s.appearance.sidebar.hovering);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -74,11 +64,11 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
    * The preview ends where the rail ends — decided from the pointer's position,
    * watched on the window rather than from `mouseleave` on an element.
    *
-   * Element leave events are missed exactly when they matter: the overlay can
-   * appear under a stationary pointer, a re-render replaces the node, and a
-   * portaled panel can swallow the event on its way out. A global watcher with the
-   * overlay's rect has no such holes, and it also covers the two ends no element
-   * can see: the pointer leaving the window, and the window losing focus.
+   * Element leave events are missed exactly when they matter: the overlay can appear
+   * under a stationary pointer, a re-render replaces the node, and a portaled panel
+   * can swallow the event on its way out. A global watcher with the overlay's rect
+   * has no such holes, and it also covers the two ends no element can see: the
+   * pointer leaving the window, and the window losing focus.
    */
   useEffect(() => {
     if (!previewing) return;
@@ -142,72 +132,61 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
     [level, panelMode, panelPx, railMode, railPx],
   );
 
-  /* The commands need the group's width; the readout needs the pane sizes. */
-  const report = useCallback(
-    (width: number) => setGroupPx(width),
-    [setGroupPx],
-  );
-
   const {
-    groupRef,
+    outerRef,
+    innerRef,
     groupEl,
-    edgeRef,
-    onLayoutChanged,
+    mainEl,
+    onOuterChanged,
+    onInnerChanged,
+    rebalance,
     separatorProps,
     initial,
-  } = useShellLayout({ state, commit, onWidth: report });
+  } = useShellLayout({
+    state,
+    commit,
+    onWidth: setGroupPx,
+  });
 
   /*
-   * The panes' widths, kept as numbers because the bar is `fixed`: it has to know
-   * where the centre column starts and ends, and those are live pixels, not the
-   * old layout's CSS variables. Seeded from the first-frame defaults so the bar is
-   * in the right place before the first measurement lands.
+   * The rail's width in pixels, for the bar (`fixed`) and for the preview overlay.
+   * Seeded from the first-frame default so it is in the right place before the first
+   * measurement lands.
    */
-  const [pane, setPane] = useState(() => ({
-    left: initial.rail,
-    right: initial.column,
-  }));
+  const [railPxLive, setRailPxLive] = useState(() => initial.rail);
 
-  const onLayoutChange = useCallback(
-    (layout: Layout) => {
-      const width = groupEl.current?.clientWidth ?? 0;
-      if (!width) return;
+  const onOuterLayout = (layout: Layout) => {
+    const groupPx = groupEl.current?.clientWidth ?? 0;
+    if (groupPx)
+      setRailPxLive(Math.round(((layout.sidebar ?? 0) / 100) * groupPx));
+    onSizes?.({
+      left: railPxLive,
+      centre: groupPx - railPxLive,
+      right: 0,
+    });
+  };
 
-      const px = (id: string) => Math.round(((layout[id] ?? 0) / 100) * width);
-      const next = {
-        left: px("leftPanel"),
-        centre: px("centreLayout"),
-        right: px("rightPanel"),
-      };
-
-      setPane((current) =>
-        current.left === next.left && current.right === next.right
-          ? current
-          : { left: next.left, right: next.right },
-      );
-      onSizes?.(next);
-
-      /*
-       * The library only resizes the two panes beside the divider it is moving, so
-       * a drag that runs the board into its floor would just stop. While a divider
-       * is held, the pane at the other end gives way instead — the model decides
-       * how much, and the corrected layout goes back in one write. Reading it back
-       * next frame finds nothing left to give, so this settles after one pass.
-       */
-      const edge = edgeRef.current;
-      if (!edge) return;
-
-      const given = giveWay(width, next, edge, state);
-      if (!given) return;
-
-      groupRef.current?.setLayout(toLayout(width, given.left, given.right));
-    },
-    [groupEl, groupRef, edgeRef, state, onSizes],
-  );
-
-  const chrome = useMemo(
-    () => ({ initial, separatorProps, resizing, setResizing }),
-    [initial, separatorProps, resizing, setResizing],
+  const chrome: PaneChrome = useMemo(
+    () => ({
+      initial,
+      separatorProps,
+      resizing,
+      setResizing,
+      mainEl,
+      innerRef,
+      onInnerChanged,
+      rebalance,
+    }),
+    [
+      initial,
+      separatorProps,
+      resizing,
+      setResizing,
+      mainEl,
+      innerRef,
+      onInnerChanged,
+      rebalance,
+    ],
   );
 
   if (phone) {
@@ -219,8 +198,7 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
       className="flex h-dvh min-h-0 flex-col"
       style={
         {
-          "--shell-rail": `${pane.left}px`,
-          "--shell-column": `${pane.right}px`,
+          "--shell-rail": `${railPxLive}px`,
         } as CSSProperties
       }
     >
@@ -234,29 +212,22 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
             id="dashboard-shell"
             orientation="horizontal"
             className="h-full"
-            groupRef={groupRef}
-            onLayoutChange={onLayoutChange}
-            onLayoutChanged={onLayoutChanged}
-            /*
-             * The hit target, not the line: the divider is 1px wide and the grab
-             * area was 8px of pseudo-element. The library's own minimum is the
-             * right place for this — it knows about coarse pointers, and Apple's
-             * guidance is 27px on a desktop and 37px on touch.
-             */
+            groupRef={outerRef}
+            /* The rail's divider: a live drag may run the board into its floor, and
+               the column is what gives way. */
+            onLayoutChange={(layout) => {
+              onOuterLayout(layout as unknown as Layout);
+              rebalance("outer", layout as unknown as Layout);
+            }}
+            onLayoutChanged={onOuterChanged}
             resizeTargetMinimumSize={{ fine: 16, coarse: 28 }}
-            /* `snapBehavior` / `snapSizes` are in 4.27; this build is 4.24, so the
-               magnetic stops are still the model's business (see `settleDrag`). */
-            /* A release lands on the nearest stop rather than wherever the pointer
-               stopped. `on-drag` would fight the pointer; `on-release` is what a
-               magnetic stop should feel like. */
             snapBehavior="on-release"
             /* We set the cursor inline, because `base.css` sets `cursor: pointer`
                unlayered and beats every utility class. */
             disableCursor
           >
-            <LeftPanelLayout />
-            <CentrePanelLayout>{children}</CentrePanelLayout>
-            <RightPanelLayout />
+            <SidebarPanelLayout />
+            <MainPanelLayout>{children}</MainPanelLayout>
           </Group>
         </PaneChromeContext.Provider>
 
@@ -267,8 +238,8 @@ export default function ShellLayout({ children, onSizes }: ShellLayoutProps) {
                open surface as an expanded rail. */
             className="panel-surface absolute inset-y-0 left-0 z-40"
             data-open
-            /* The stored width, clamped — the same number `computeRail` gives the
-               sidebar inside, so the box and its contents cannot disagree. */
+            /* The stored width, clamped — the same number `computeLayouts` gives the
+               rail inside, so the box and its contents cannot disagree. */
             style={{ width: clampWidth(railPx) }}
           >
             <DashboardSidebar
