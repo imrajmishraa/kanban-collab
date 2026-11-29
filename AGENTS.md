@@ -281,9 +281,10 @@ which one wins when two disagree is in
 | `web-typography` | the same, as a second reading when a type scale looks wrong | adding a fourth family |
 | `transitions.dev` | picking a duration and curve for a transition | anything outside `DESIGN.md` → *Motion principles* (300ms ceiling, reduced motion) |
 | `transitions-polish` | tuning motion that already exists — which token a duration, distance, scale or blur should reference, and the open/close and hover-in/out rules | its token values above the 300ms ceiling, and its colour tokens: the palette is `tokens.css` |
+| `react-resizable-panels-v3-to-v4` | the day `client/package.json` gains `react-resizable-panels@4`: the v3 → v4 migration — `PanelGroup` → `Group`, `PanelResizeHandle` → `Separator`, numbers from percent to pixels, the removed `order`/`onCollapse`/`onExpand` | this repo today: there is no `react-resizable-panels` — the shell's panes are hand-rolled in `lib/railMetrics` and `RailResizeHandle` |
 | `Animation Principles - Deep Dive` | a motion question that needs the principle behind a number — why a settle overshoots, what anticipation does to perceived weight | the numbers: `DESIGN.md` → *Motion principles* sets the 300ms ceiling and the two-per-component limit. Its 20–50% squash and 1:3 anticipation-frame ratios are character animation, not a work surface |
 | `uizze-ui` | ideas for component structure in a prototype | the app's tokens, radii and shadows (hairlines, no shadows) |
-| `impeccable` (`typeset` mode) | a typography pass over a surface: hierarchy, role scale, measure, weight — audit first, then edit | replacing the three families in `DESIGN.md`; the mode improves what is there |
+| `impeccable` (`typeset`, `layout` modes) | a pass over a surface: `typeset` for hierarchy, role scale, measure and weight; `layout` for spacing, rhythm and visual hierarchy — audit first, then edit | replacing the three families in `DESIGN.md`; either mode improves what is there, neither picks a new palette |
 | `hugeicons` | choosing, sizing and stroking an icon from the library already in 144 files | a second icon library: this app has one |
 | `icons-badges` | icon and badge patterns, and the motion that carries them | inventing a second icon set |
 | `better-icons` | a second reading when an icon is ambiguous or a set looks inconsistent | swapping the library |
