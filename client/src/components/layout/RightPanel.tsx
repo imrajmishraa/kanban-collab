@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
 import { useAppConfig } from "@/stores/appConfig";
-import PanelHeader from "@/components/layout/PanelHeader";
 import { useSheetDismiss } from "@/components/layout/useSheetDismiss";
 import {
   PANEL,
@@ -13,7 +12,11 @@ import {
 } from "@/components/layout/panelMetrics";
 import { dampedWidth, snapToStops } from "@/lib/railDrag";
 import { RAIL_MIN, besideMax, couple, panelDragLevel } from "@/lib/panelCouple";
-import { useNotifications } from "@/features/dashboard";
+
+import PanelHeader from "@/components/layout/PanelHeader";
+import SidecarHeader, { type SidecarTab } from "./SidecarHeader";
+import SidecarReviewTab from "./SidecarReviewTab";
+import SidecarSwarmTab from "./SidecarSwarmTab";
 
 interface RightPanelProps {
   /** What the app rail reserves, so this column can touch it but never cover it. */
@@ -61,9 +64,7 @@ export default function RightPanel({
 
   const [dragging, setDragging] = useState(false);
   const [moving, setMoving] = useState(false);
-  /* The bell lives in this column while the column is open — see the header. */
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const { data: notificationsData } = useNotifications();
+  const [activeTab, setActiveTab] = useState<SidecarTab>("review");
 
   const startX = useRef(0);
   const startWidth = useRef(0);
@@ -299,25 +300,55 @@ export default function RightPanel({
         />
       )}
 
-      <PanelHeader
-        level={level}
-        isMac={isMac}
-        notificationsOpen={notificationsOpen}
-        unreadCount={notificationsData?.unreadCount ?? 0}
-        onToggleLevel={toggleLevel}
-        onToggleNotifications={() => setNotificationsOpen((open) => !open)}
-        onClose={() => setMode("off")}
-      />
+      {sheet ? (
+        <PanelHeader
+          level={level}
+          isMac={isMac}
+          notificationsOpen={false}
+          unreadCount={0}
+          onToggleLevel={toggleLevel}
+          onToggleNotifications={() => {}}
+          onClose={() => setMode("off")}
+        />
+      ) : (
+        <SidecarHeader
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          level={level}
+          isMac={isMac}
+          onToggleLevel={toggleLevel}
+          onClose={() => setMode("off")}
+        />
+      )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {/* The empty state is the panel's whole content for now, so it is centred
-            rather than pinned to the top: a column of one line at the top reads as a
-            loading failure, the same line in the middle reads as "nothing yet". */}
-        <div className="flex h-full flex-col justify-center px-6 pb-10">
-          <p className="text-[15px] leading-relaxed text-(--text-muted)">
-            Open a board, a card, or an activity to see it here.
-          </p>
-        </div>
+      {/* Main Tab Content */}
+      <div className="min-h-0 flex-1 overflow-hidden">
+        {activeTab === "review" && <SidecarReviewTab />}
+        {activeTab === "swarm" && <SidecarSwarmTab />}
+        {activeTab === "code" && (
+          <div className="flex h-full flex-col p-3 font-mono text-xs select-text overflow-y-auto">
+            <p className="text-(--text-muted) mb-2">
+              // client/src/stores/terminalStore.ts
+            </p>
+            <pre className="text-(--text-secondary) leading-relaxed">
+              {`import { create } from "zustand";
+
+export interface TerminalLog {
+  id: string;
+  time: string;
+  type: "info" | "warn" | "error" | "command" | "success";
+  text: string;
+}
+
+export const useTerminalStore = create<TerminalState>((set, get) => ({
+  open: false,
+  height: 240,
+  activeTab: "terminal",
+  // Antigravity terminal state...
+}));`}
+            </pre>
+          </div>
+        )}
       </div>
     </aside>
   );

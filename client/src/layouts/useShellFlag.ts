@@ -31,7 +31,7 @@ export function useShellMode(): ShellMode {
     if (stored === "1") return "v2";
     if (stored === "0") return "v1";
 
-    return "off";
+    return "v2";
   });
 
   return mode;

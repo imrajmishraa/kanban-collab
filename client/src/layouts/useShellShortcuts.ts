@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { useLayoutShellStore } from "@/layouts/stores/layoutShellStore";
+import { useTerminalStore } from "@/stores/terminalStore";
 
 /**
  * The shell's shortcuts, in one place.
@@ -15,6 +16,7 @@ import { useLayoutShellStore } from "@/layouts/stores/layoutShellStore";
  * | ⌘⇧B | rail: collapsed |
  * | ⌘J | column: open ↔ closed |
  * | ⌘⇧J | column: full width (`remaining` — the stage yields to it) |
+ * | ⌘` | terminal: open ↔ closed |
  */
 
 /** A shortcut must never eat a keystroke meant for a field. */
@@ -38,9 +40,14 @@ export function useShellShortcuts(): void {
       if (!mod || isTypingTarget(event.target)) return;
 
       const key = event.key.toLowerCase();
-      if (key !== "b" && key !== "j") return;
+      if (key !== "b" && key !== "j" && key !== "`") return;
 
       event.preventDefault();
+
+      if (key === "`") {
+        useTerminalStore.getState().toggle();
+        return;
+      }
 
       const shell = useLayoutShellStore.getState();
 

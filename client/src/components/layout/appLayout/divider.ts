@@ -47,3 +47,37 @@ export function dividerClass(open: boolean): string {
     "focus-visible:before:opacity-60",
   ].join(" ");
 }
+
+/**
+ * The horizontal divider for vertical splits (e.g. between board and terminal).
+ */
+export function horizontalDividerClass(open: boolean): string {
+  if (!open)
+    return "pointer-events-none h-0 shrink-0 overflow-hidden opacity-0";
+
+  return [
+    "relative h-px w-full shrink-0",
+    /* rest */
+    "bg-(--hairline)",
+    "transition-colors duration-150 motion-reduce:transition-none",
+    /* the line: hairline at rest, strong when hovered/active */
+    "data-[separator=hover]:bg-(--hairline-strong)",
+    "data-[separator=active]:bg-(--hairline-strong)",
+    "focus-visible:bg-(--hairline-strong)",
+    /* the sharp 2px line that fades at both ends */
+    "after:absolute after:inset-x-0 after:top-1/2 after:h-[2px] after:-translate-y-1/2",
+    "after:bg-gradient-to-r after:from-transparent after:via-(--hairline-strong) after:to-transparent",
+    "after:opacity-0 after:transition-opacity after:duration-150",
+    "motion-reduce:after:transition-none",
+    "data-[separator=hover]:after:opacity-100",
+    "data-[separator=active]:after:opacity-100",
+    "focus-visible:after:opacity-100",
+    /* the glow */
+    "before:absolute before:inset-x-0 before:top-1/2 before:h-[7px] before:-translate-y-1/2",
+    "before:bg-gradient-to-r before:from-transparent before:via-(--hairline-strong) before:to-transparent",
+    "before:opacity-0 before:blur-[2px] before:transition-opacity before:duration-150",
+    "motion-reduce:before:transition-none",
+    "data-[separator=active]:before:opacity-60",
+    "focus-visible:before:opacity-60",
+  ].join(" ");
+}

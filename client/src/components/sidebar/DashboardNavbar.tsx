@@ -9,8 +9,13 @@ import { scheduleEnd, startPreview } from "@/layouts/railPreview";
 import { NavbarSearchIcon, NotificationsButton } from "@/features/dashboard";
 import { NotificationsPanel } from "@/features/dashboard";
 import { Tooltip } from "@/components/Tooltips/ToolTip";
-import { PanelLeftIcon, PanelRightIcon } from "@hugeicons/core-free-icons";
+import {
+  PanelBottomIcon,
+  PanelLeftIcon,
+  PanelRightIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useTerminalStore } from "@/stores/terminalStore";
 
 const isMac =
   typeof navigator !== "undefined" &&
@@ -63,6 +68,9 @@ export default function DashboardNavbar({
   const toggleRightPanel = useAppConfig(
     (state) => state.layout.main.right.toggle,
   );
+
+  const terminalOpen = useTerminalStore((s) => s.open);
+  const toggleTerminal = useTerminalStore((s) => s.toggle);
   /*
    * Full width: the column takes everything the rail leaves, so the board — and
    * this bar, which lives in the board's column — has no width to sit in. It used
@@ -312,6 +320,34 @@ export default function DashboardNavbar({
               ignoreRef={bellRef}
             />
           </div>
+
+          {/* Terminal / Console toggle button */}
+          <Tooltip
+            label="Terminal / Console"
+            highlight={isMac ? "⌘`" : "Ctrl `"}
+            side="bottom"
+            shape="solid"
+            size="md"
+          >
+            <button
+              type="button"
+              onClick={toggleTerminal}
+              aria-label="Toggle Terminal Console"
+              className={[
+                "grid size-8 place-items-center rounded-lg cursor-pointer",
+                terminalOpen
+                  ? "bg-(--bg-active) text-(--text-primary)"
+                  : "hover:bg-(--bg-active) text-(--text-muted) hover:text-(--text-primary)",
+                "focus-visible:outline-2 focus-visible:outline-(--brand)",
+              ].join(" ")}
+            >
+              <HugeiconsIcon
+                icon={PanelBottomIcon}
+                size={18}
+                strokeWidth={1.6}
+              />
+            </button>
+          </Tooltip>
 
           {/* Only while the panel is closed. Open, the panel's own header carries
               the same toggle — two of them on screen is the same control twice. */}

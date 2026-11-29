@@ -1,19 +1,18 @@
 import { useCallback, useRef } from "react";
 import type { ReactNode } from "react";
-
-import { Panel } from "react-resizable-panels";
+import { Group, Panel, Separator } from "react-resizable-panels";
 
 import DashboardNavbar from "@/components/sidebar/DashboardNavbar";
 import { useAppConfig } from "@/stores/appConfig";
+import { useTerminalStore } from "@/stores/terminalStore";
 import { SHELL } from "@/lib/shellLayout";
 
+import BottomTerminalPanel from "./BottomTerminalPanel";
+import { horizontalDividerClass } from "./divider";
+
 /**
- * The board's column: the bar, the page, and where the reader left it.
- *
- * The width is not here because there is no width to choose — `100 − rail − column`
- * is the answer, computed once in `lib/shellLayout.ts`. What this pane owns is the
- * scroll position, and the routed page it carries: `children` stays a prop, so a
- * navigation re-renders this pane rather than writing to a store.
+ * The center workspace: the primary board/editor area, and the optional
+ * vertical split holding the terminal/console panel underneath.
  */
 export default function CentrePanelLayout({
   children,
@@ -22,6 +21,9 @@ export default function CentrePanelLayout({
 }) {
   const setScrollTop = useAppConfig((s) => s.layout.main.centre.setScrollTop);
   const scrolled = useRef(0);
+
+  const terminalOpen = useTerminalStore((s) => s.open);
+  const terminalHeight = useTerminalStore((s) => s.height);
 
   /* One write per frame at most: the store is not a scroll log. */
   const onScroll = useCallback(
@@ -46,18 +48,54 @@ export default function CentrePanelLayout({
          the remainder, and a group must contain at least one such panel. */
       className="min-w-0"
     >
-      <main
-        className="flex h-full flex-col overflow-y-auto scroll-smooth"
-        onScroll={onScroll}
+      <Group
+        id="centre-vertical-group"
+        orientation="vertical"
+        className="h-full w-full"
+        resizeTargetMinimumSize={{ fine: 16, coarse: 28 }}
       >
-        {/* The bar belongs to the board's column: the rail and the column are its
-            neighbours, not its parents. Its own sentinel scrolls away above it,
-            which is what turns on the blurred background. */}
-        <DashboardNavbar embedded />
+        {/* Top: Primary Board / Editor Canvas */}
+        <Panel
+          id="centre-main-board"
+          minSize={30}
+          className="flex flex-col min-h-0"
+        >
+          <main
+            className="flex h-full flex-col overflow-y-auto scroll-smooth"
+            onScroll={onScroll}
+          >
+            {/* The bar belongs to the board's column: the rail and the column are its
+                neighbours, not its parents. */}
+            <DashboardNavbar embedded />
 
-        {/* `fixed` takes the bar out of the flow, so its height is reserved here. */}
-        <div className="flex-1 pt-12">{children}</div>
-      </main>
+            {/* `fixed` takes the bar out of the flow, so its height is reserved here. */}
+            <div className="flex-1 pt-12">{children}</div>
+          </main>
+        </Panel>
+
+        {/* Vertical Split: Separator + Terminal Panel */}
+        {terminalOpen && (
+          <>
+            <Separator
+              className={horizontalDividerClass(terminalOpen)}
+              style={{ cursor: terminalOpen ? "row-resize" : undefined }}
+              aria-label="Resize console panel"
+            />
+            <Panel
+              id="centre-bottom-terminal"
+              defaultSize={terminalHeight}
+              minSize={120}
+              maxSize={500}
+              collapsible
+              collapsedSize={0}
+              groupResizeBehavior="preserve-pixel-size"
+              className="min-h-0 overflow-hidden"
+            >
+              <BottomTerminalPanel />
+            </Panel>
+          </>
+        )}
+      </Group>
     </Panel>
   );
 }
