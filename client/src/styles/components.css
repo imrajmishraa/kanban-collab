@@ -555,3 +555,58 @@ body:has([aria-modal="true"]) .rail-handle {
     transform: scaleX(0);
   }
 }
+
+/* DROPDOWN — transitions.dev `menu-dropdown` (skills/transitions-dev/05-menu-dropdown.md)
+ *
+ * A menu is anchored to its trigger, so it grows from that trigger's corner
+ * rather than from its own centre. `data-origin` picks the corner; the close is
+ * faster than the open and shrinks slightly instead of reversing the open
+ * exactly, because a dismissal should feel immediate.
+ *
+ * The durations, the two scales and the easing are the tokens already in
+ * `motion/polishing.css` (`--dropdown-*`). Nothing here restates a number. */
+.t-dropdown {
+  transform-origin: top left;
+  transform: scale(var(--dropdown-pre-scale));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--dropdown-open-dur) var(--dropdown-ease),
+    opacity var(--dropdown-open-dur) var(--dropdown-ease);
+  will-change: transform, opacity;
+}
+.t-dropdown[data-origin="top-right"] {
+  transform-origin: top right;
+}
+.t-dropdown[data-origin="top-center"] {
+  transform-origin: top center;
+}
+.t-dropdown[data-origin="bottom-left"] {
+  transform-origin: bottom left;
+}
+.t-dropdown[data-origin="bottom-center"] {
+  transform-origin: bottom center;
+}
+.t-dropdown[data-origin="bottom-right"] {
+  transform-origin: bottom right;
+}
+
+.t-dropdown.is-open {
+  transform: scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+.t-dropdown.is-closing {
+  transform: scale(var(--dropdown-closing-scale));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--dropdown-close-dur) var(--dropdown-ease),
+    opacity var(--dropdown-close-dur) var(--dropdown-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-dropdown {
+    transition: none !important;
+  }
+}

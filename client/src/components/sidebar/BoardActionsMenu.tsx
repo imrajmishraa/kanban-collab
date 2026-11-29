@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -8,6 +8,8 @@ import {
   PinIcon,
   Share08Icon,
 } from "@hugeicons/core-free-icons";
+
+import { BoardActionsMenuItem } from "./BoardActionsMenuItem";
 
 interface BoardActionsMenuProps {
   onPin: () => void;
@@ -28,6 +30,24 @@ const MENU_HEIGHT = 168;
 const MENU_GAP = 4;
 const VIEWPORT_PADDING = 8;
 
+type MenuPhase = "closed" | "entering" | "open" | "closing";
+
+/**
+ * How long the close runs. Read from the computed style so the number stays in
+ * `motion/polishing.css` rather than being restated here; under
+ * `prefers-reduced-motion` that token resolves to 0ms, so the menu unmounts on
+ * the next tick instead of waiting out a transition nobody can see.
+ */
+function closeDurationMs() {
+  const raw = getComputedStyle(document.documentElement)
+    .getPropertyValue("--dropdown-close-dur")
+    .trim();
+
+  const ms = parseFloat(raw);
+
+  return Number.isFinite(ms) ? ms : 150;
+}
+
 export function BoardActionsMenu({
   onPin,
   onRename,
@@ -35,11 +55,45 @@ export function BoardActionsMenu({
   onDelete,
   isPinned = false,
 }: BoardActionsMenuProps) {
-  const [open, setOpen] = useState(false);
+  const [phase, setPhase] = useState<MenuPhase>("closed");
   const [position, setPosition] = useState<MenuPosition | null>(null);
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<number | null>(null);
+  const openFrame = useRef<number | null>(null);
+
+  /* A synchronous copy of the phase, so a handler reads the current one without
+     waiting for a render, and `closeMenu` can stay a stable callback. */
+  const phaseRef = useRef<MenuPhase>("closed");
+
+  /** True while the menu is on screen and not on its way out. */
+  const open = phase === "entering" || phase === "open";
+
+  const clearTimers = useCallback(() => {
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+
+    if (openFrame.current !== null) {
+      window.cancelAnimationFrame(openFrame.current);
+      openFrame.current = null;
+    }
+  }, []);
+
+  /* A close still running at unmount would set state on a dead component. */
+  useEffect(() => {
+    return () => {
+      if (closeTimer.current !== null) {
+        window.clearTimeout(closeTimer.current);
+      }
+
+      if (openFrame.current !== null) {
+        window.cancelAnimationFrame(openFrame.current);
+      }
+    };
+  }, []);
 
   const updatePosition = () => {
     const trigger = triggerRef.current;
@@ -79,22 +133,53 @@ export function BoardActionsMenu({
     });
   };
 
+  const openMenu = () => {
+    clearTimers();
+    updatePosition();
+    phaseRef.current = "entering";
+    setPhase("entering");
+
+    /*
+     * Two frames: the menu paints once at its rest state (scale 0.97, opacity
+     * 0), then `.is-open` gives the transition a value to move from. Setting
+     * both in one commit would mount it already open, with no motion at all.
+     */
+    openFrame.current = requestAnimationFrame(() => {
+      openFrame.current = requestAnimationFrame(() => {
+        openFrame.current = null;
+        phaseRef.current = "open";
+        setPhase("open");
+      });
+    });
+  };
+
+  const closeMenu = useCallback(() => {
+    const current = phaseRef.current;
+
+    if (current === "closed" || current === "closing") return;
+
+    clearTimers();
+    phaseRef.current = "closing";
+    setPhase("closing");
+
+    closeTimer.current = window.setTimeout(() => {
+      closeTimer.current = null;
+      phaseRef.current = "closed";
+      setPhase("closed");
+      setPosition(null);
+    }, closeDurationMs());
+  }, [clearTimers]);
+
   const handleToggle = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
 
-    if (!open) {
-      setOpen(true);
-
-      requestAnimationFrame(() => {
-        updatePosition();
-      });
-
+    if (open) {
+      closeMenu();
       return;
     }
 
-    setOpen(false);
-    setPosition(null);
+    openMenu();
   };
 
   useEffect(() => {
@@ -110,14 +195,12 @@ export function BoardActionsMenu({
         return;
       }
 
-      setOpen(false);
-      setPosition(null);
+      closeMenu();
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setOpen(false);
-        setPosition(null);
+        closeMenu();
         triggerRef.current?.focus();
       }
     };
@@ -148,14 +231,13 @@ export function BoardActionsMenu({
 
       window.removeEventListener("scroll", handleViewportChange, true);
     };
-  }, [open]);
+  }, [open, closeMenu]);
 
   const handleAction = (callback: () => void) => (event: React.MouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
 
-    setOpen(false);
-    setPosition(null);
+    closeMenu();
 
     callback();
   };
@@ -186,7 +268,8 @@ export function BoardActionsMenu({
           opacity-0
           pointer-events-none
 
-          transition-all
+          transition-[opacity,color,background-color]
+          motion-reduce:transition-none
           duration-150
 
           hover:bg-(--tint-8)
@@ -209,30 +292,29 @@ export function BoardActionsMenu({
       </button>
 
       {/* Portal Menu */}
-      {open &&
+      {phase !== "closed" &&
         position &&
         createPortal(
           <div
             ref={menuRef}
             role="menu"
             aria-label="Board actions"
-            className="
-              fixed
-              z-99999
-              w-32
-              overflow-hidden
-              rounded-lg
-              border
-              border-(--hairline-strong)
-              bg-(--bg-root)
-
-              
-
-              animate-in
-              fade-in
-              zoom-in-95
-              duration-100
-            "
+            data-origin={position.openUp ? "bottom-right" : "top-right"}
+            className={[
+              "t-dropdown",
+              "fixed",
+              "z-99999",
+              "w-32",
+              "overflow-hidden",
+              "rounded-lg",
+              "border",
+              "border-(--hairline-strong)",
+              "bg-(--bg-root)",
+              phase === "open" && "is-open",
+              phase === "closing" && "is-closing",
+            ]
+              .filter(Boolean)
+              .join(" ")}
             style={{
               top: position.top,
               left: position.left,
@@ -254,19 +336,19 @@ export function BoardActionsMenu({
               "
             />
 
-            <MenuItem
+            <BoardActionsMenuItem
               icon={PinIcon}
               label={isPinned ? "Unpin" : "Pin"}
               onClick={handleAction(onPin)}
             />
 
-            <MenuItem
+            <BoardActionsMenuItem
               icon={Edit02Icon}
               label="Rename"
               onClick={handleAction(onRename)}
             />
 
-            <MenuItem
+            <BoardActionsMenuItem
               icon={Share08Icon}
               label="Share"
               onClick={handleAction(onShare)}
@@ -274,7 +356,7 @@ export function BoardActionsMenu({
 
             <div aria-hidden="true" className="my-1 h-px bg-(--tint-6)" />
 
-            <MenuItem
+            <BoardActionsMenuItem
               icon={Delete02Icon}
               label="Delete"
               onClick={handleAction(onDelete)}
@@ -284,50 +366,5 @@ export function BoardActionsMenu({
           document.body,
         )}
     </>
-  );
-}
-
-function MenuItem({
-  icon,
-  label,
-  onClick,
-  danger = false,
-}: {
-  icon: ComponentProps<typeof HugeiconsIcon>["icon"];
-  label: string;
-  onClick: (event: React.MouseEvent) => void;
-  danger?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      onClick={onClick}
-      className={[
-        "flex h-8 w-full items-center gap-2",
-        "px-2.5",
-        "text-left font-mono text-[12px]",
-        "transition-colors duration-100",
-        "focus-visible:outline-hidden",
-        "focus-visible:bg-(--tint-8)",
-
-        danger
-          ? ["text-(--danger)", "hover:bg-(--danger)/8"].join(" ")
-          : [
-              "text-(--text-secondary)",
-              "hover:bg-(--tint-6)",
-              "hover:text-(--brand)",
-            ].join(" "),
-      ].join(" ")}
-    >
-      <HugeiconsIcon
-        icon={icon}
-        size={14}
-        strokeWidth={1.6}
-        className="shrink-0)"
-      />
-
-      <span className="truncate ">{label}</span>
-    </button>
   );
 }
