@@ -1,3 +1,10 @@
 Todo.md
 SRS.md
-.DS_Store 
+.DS_Store
+# Installed agent skills — `node scripts/install-skills.mjs` writes these from the
+# registry. The registry is the pin (it names the repository, the SKILL.md path
+# and the command); what lands here is a local cache, not a source file.
+.claude/
+.agents/
+agent/
+skills-lock.json

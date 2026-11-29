@@ -110,6 +110,30 @@ Three ways to close one, in order of trust:
 `missing-skill-sources.md`, delivered with an earlier change, lists what a GitHub
 code search turned up for each one.
 
+## Installing them all
+
+The rows already carry the command, so the installer reads this table instead of
+keeping a second list:
+
+```bash
+node scripts/install-skills.mjs                 # dry run: prints the plan
+node scripts/install-skills.mjs --run           # installs the Verified ones
+node scripts/install-skills.mjs --run --global  # into the user-level skills dir
+node scripts/install-skills.mjs --only impeccable --only zustand --run
+node scripts/install-skills.mjs --list          # names only
+```
+
+It installs `Verified` rows only. A `Rejected` row is not adopted, and an
+`Unverified` one has no command worth trusting — both are listed as skipped with
+the reason. A skill that is already on disk is not reinstalled; `npx skills
+update` is the verb for refreshing one.
+
+Every install is **checked on disk** afterwards. The CLI has exited 0 without
+writing anything, so a skill counts as installed only when its directory exists;
+otherwise the run says `NOT installed` and exits non-zero. What lands
+(`.claude/`, `.agents/`, `agent/`, `skills-lock.json`) is git-ignored — the
+registry is the pin, the checkout is a cache.
+
 ## Adding a row
 
 1. Find the skill: `https://www.skills.sh/?q=<skill-name>` lists most of them, and

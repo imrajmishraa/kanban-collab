@@ -344,8 +344,9 @@ below every rule in this file (§5 of the ladder in
    The registry row carries the repository, the exact path and the install
    command; do not guess any of the three.
 5. **Install only when the work needs it**, and only with the command in the
-   registry row. Never install a collection to get one skill, and never overwrite
-   a local skill without asking.
+   registry row — `node scripts/install-skills.mjs --only <name> --run` runs it
+   and checks the skill landed. Never install a collection to get one skill, and
+   never overwrite a local skill without asking.
 6. **GitHub unreachable?** Say so in the report and continue without it. Do not
    describe a skill you could not open as if you had read it — the registry's
    `Unverified` status exists for exactly this.
