@@ -8,6 +8,7 @@ import {
   probeMongo,
   probeRedis,
 } from "../../../../infrastructure/health/dependencyChecks";
+import { buildReadinessBody } from "../../../../infrastructure/health/readinessBody";
 import { httpLogger } from "../../../../infrastructure/logging/childLogger";
 import { ENV } from "../../../../config/env";
 
@@ -81,27 +82,11 @@ export const readyz = asyncHandler(async (_req, res) => {
     },
   };
 
-  const allUp = Object.values(checks).every((c) => c.status === "up");
-  const statusCode = allUp ? 200 : 503;
+  const body = buildReadinessBody(checks, { env: ENV.NODE_ENV });
 
-  if (!allUp) {
+  if (body.statusCode !== 200) {
     httpLogger.warn({ checks }, "Readiness probe failed.");
   }
 
-  /* Not `ApiResponse`: it refuses a status of 400 or above, and a readiness
-     failure *is* a 503. Built by hand with the same keys, so a consumer reads
-     the same envelope either way — the only difference is the status code, which
-     is the whole point of the endpoint. */
-  return res.status(statusCode).json({
-    statusCode,
-    success: allUp,
-    message: allUp ? "Ready." : "Not ready.",
-    data: {
-      status: allUp ? "UP" : "DOWN",
-      timestamp: new Date().toISOString(),
-      uptimeSeconds: Math.floor(process.uptime()),
-      env: ENV.NODE_ENV,
-      checks,
-    },
-  });
+  return res.status(body.statusCode).json(body);
 });
