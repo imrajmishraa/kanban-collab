@@ -486,6 +486,36 @@ Drawing* and *Appeal* are about drawn form, and a work surface has neither. The
 ten above are that reference translated into what this app may do — where the
 two disagree, this table is the answer.
 
+### Transitions.dev archetypes and timing tokens
+
+The twelve transition archetypes from `transitions-dev` (`jakubantalik/transitions-dev`)
+provide the canonical curves and durations for interface states. They enforce the 300ms ceiling
+and provide semantic easing curves:
+
+| Archetype | Timing & Curve | Here it means | Limit |
+|---|---|---|---|
+| **Card resize** | `300ms cubic-bezier(0.22, 1, 0.36, 1)` | Expanding/collapsing panels, accordions, detail panes. | Never tween width/height unbounded; clamp layout floors. |
+| **Menu dropdown** | `250ms open / 150ms close cubic-bezier(0.22, 1, 0.36, 1)` | Anchored menus and contextual flyouts growing from trigger (`scale(0.97)` to `1`). | Fade + scale from origin; no slide from viewport edge. |
+| **Modal dialog** | `250ms open / 150ms close cubic-bezier(0.22, 1, 0.36, 1)` | Center dialogs over scrim (`scale(0.96)` to `1` with opacity). | Exit is always faster than entrance. |
+| **Panel reveal** | `300ms ease-out / 250ms ease-in` | Auxiliary sidecars and drawers sliding from screen edge. | `h-dvh` bounded; no body scroll unlock. |
+| **Text states swap** | `200ms ease-out` | Text changing in place (e.g. Save → Saved, Copy → Copied) with `translateY(4px)` fade. | Only for inline status feedback. |
+| **Number pop-in** | `250ms cubic-bezier(0.34, 1.45, 0.64, 1)` | Counters, task progress digits, badge counts ticking up/down. | Max ±6px vertical travel. |
+| **Notification badge** | `260ms slide / 180ms pop` | Indicator dot or unread badge appearing on trigger. | Stagger: slide first, pop dot on arrival. |
+| **Icon swap** | `150ms ease-out` | Icon toggles (e.g. eye/eye-off, check/copy, play/pause). | Scale `0.85` to `1` with opacity crossfade. |
+| **Success check** | `250ms ease-out` | Checkmark stroke-draw and subtle scale bounce on task/action completion. | Auto-reverting or permanent state flag. |
+| **Avatar group hover** | `150ms ease-out` | Horizontal avatar stacks or member chips lifting on hover (`translateY(-2px)`). | Distance falloff; siblings shift gently. |
+| **Error state shake** | `200ms cubic-bezier(0.36, 0.07, 0.19, 0.97)` | Validation error / invalid input feedback (`translateX(±3px)`). | Always paired with `--danger` hairline and error text. |
+| **Page / sub-view slide** | `200ms ease-out` | Moving between master/detail or step views in sidecar. | Horizontal travel ≤ 16px. |
+
+### Component motion contract
+
+Every interactive component must observe these five rules:
+1. **No `transition-all`**: Name specific properties explicitly (`transition-colors`, `transition-opacity`, `transition-transform`, `transition-[width]`).
+2. **Reduced motion mandatory**: Every transition MUST include `motion-reduce:transition-none`. Place it within the first 240 characters of `className` so static checkers verify it.
+3. **Interactive state quartet**: A clickable element defines `hover`, `focus-visible`, `active`, and `disabled` states. Hover is never the only path.
+4. **Duration ceiling**: Interactive feedback is ≤ 150ms; layout transitions are ≤ 300ms.
+5. **No animated box shadows**: Shadows are forbidden by design (`--hairline` defines depth); never animate `box-shadow`.
+
 ## Layout
 
 Two layouts ship side by side, chosen by a flag (`?shell=1`, or `kanban.shell` in
@@ -531,6 +561,29 @@ The recipes in the front matter are the contract. A few rules sit behind them.
 **The active segment is the only filled control.** In a segmented control the selected option takes `--accent-fill` with `--accent` text — dark brown with cream, never orange.
 
 **Chips keep their colour as text.** A label chip is a neutral `--tint-4` fill, a hairline edge, mono uppercase text. The card's identity colour is the text colour, not the background.
+
+### Component creation law
+
+Synthesised from `vercel-composition-patterns`, `ui-ux-pro-max`, `web-design-guidelines`, and `impeccable`:
+
+1. **Compound components over boolean prop proliferation**:
+   - Never add boolean flags (`isHeader`, `withFooter`, `showBadge`). Use compound parts (`Card`, `Card.Header`, `Card.Body`, `Card.Footer`).
+   - Budget: Maximum **8 props** per component; maximum **400 lines** per file. Exceeding either requires splitting into sub-components.
+2. **Direct imports over barrel files**:
+   - Import directly from specific module paths. Do not route internal component dependencies through barrel index files.
+3. **Touch and interaction floors**:
+   - Minimum hit target of **44×44px** (`h-11` or padded click area) for touch safety.
+   - 8px+ spacing between adjacent interactive controls.
+4. **Keyboard accessibility and focus rings**:
+   - Focus is never removed: use `focus-visible:border-(--link)` or `focus-visible:ring-1 focus-visible:ring-(--link)`.
+   - Any non-native button element (`div`, `span` with `onClick`) must specify `role="button"`, `tabIndex={0}`, and handle `Enter` / `Space` keydown events.
+5. **Icon-only controls**:
+   - Must provide an explicit `aria-label` attribute AND wrap with a `Tooltip` carrying the exact same label string.
+6. **Token-first styling**:
+   - Only use Tailwind v4 theme tokens: `bg-(--bg-card)`, `text-(--text-primary)`, `border-(--hairline)`.
+   - Never introduce hardcoded hex, rgb, hsl, or raw utility color values (`text-white`, `bg-blue-500`).
+7. **Intent storage**:
+   - One writer per piece of state. Never persist intermediate layout measurements or transient hover states.
 
 ## Toasts
 

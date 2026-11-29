@@ -23,20 +23,22 @@ Say so before the first edit.
    areas need it, otherwise inside the feature that owns it. One component per
    file, named export, ≤ 400 lines, ≤ 8 props.
 4. **Compose, do not flag.** Variants are one `variant`/`size` prop, not a row of
-   booleans. Parts that always travel together are a compound component
-   (`Card`, `Card.Header`), not a prop per slot. State lives in the parent or a
-   hook in `hooks/`; a presentational component does not fetch.
+   booleans (`vercel-composition-patterns`). Parts that always travel together are a compound component
+   (`Card`, `Card.Header`, `Card.Body`, `Card.Footer`), not a prop per slot. State lives in the parent or a
+   hook in `hooks/`; a presentational component does not fetch. Direct imports only — no barrel imports.
 5. **Tokens in Tailwind v4 form**: `bg-(--bg-card)`, `text-(--text-secondary)`.
-   Not `bg-[var(--x)]`, not `hsl(var(--background))`.
+   Not `bg-[var(--x)]`, not `hsl(var(--background))`. No raw hex or rgb values (`lint:colors`).
 5a. **Type**: only `font-sans`, `font-display` (headings) and `font-mono`. No
     inline `font-family`, no fourth face, no size outside the scale in
     `DESIGN.md`.
 6. **Every state exists**: default, hover, `focus-visible`, active, disabled,
-   loading, error, empty. Hover is never the only path; touch target ≥ 44×44
-   (`h-11`); an icon-only control has `aria-label` **and** a tooltip with the
+   loading, error, empty. Hover is never the only path (`web-design-guidelines`); touch target ≥ 44×44
+   (`h-11`, `ui-ux-pro-max`); an icon-only control has `aria-label` **and** a tooltip with the
    same string.
 7. **Motion**: pick at most two principles from `DESIGN.md` → *Motion principles*.
-   Zero is a valid answer. Every transition carries `motion-reduce:transition-none`.
+   Consult `transitions-dev` for archetypal durations and curves (e.g. 250ms/150ms dropdowns on `cubic-bezier(0.22, 1, 0.36, 1)`).
+   Name properties specifically (`transition-colors`, `transition-opacity`, `transition-transform`) — never `transition-all`.
+   Every transition carries `motion-reduce:transition-none` within the first 240 chars of `className`. Zero motion is a valid answer.
 8. **Test next to it** (`Name.test.tsx`), named after the rule it protects:
    `"icon-only button exposes its tooltip text as aria-label"`.
 9. **Gates**: `npm run check` in `client/`, `node scripts/check-change-budget.mjs`.

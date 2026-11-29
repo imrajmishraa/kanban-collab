@@ -335,6 +335,12 @@ which one wins when two disagree is in
 | `ln-120-reference-docs-creator` | reference pages: an API surface, options, tables of facts | tutorials |
 | `ln-130-tasks-docs-creator` | runbooks and checklists someone executes | design rationale |
 | `ln-140-test-docs-creator` | what a suite covers, and why | the tests themselves |
+| `reverse-engineer-anything` | reverse-engineering complex desktop or web layouts to derive clean windowing and component hierarchy | generating arbitrary binary code |
+| `ui-ux-pro-max` | verifying design intelligence, touch targets, accessibility contrast and layout hierarchy | overriding DESIGN.md token rules |
+| `cro` | analyzing conversion, interaction clarity and form efficiency | replacing core Kanban UX |
+| `seo-audit` | auditing marketing landing pages for SEO compliance and meta structure | internal app views |
+| `marketing-psychology` | UX framing, cognitive load reduction, and clear user action hierarchy | dark patterns or manipulative tactics |
+| `social` | generating changelog and product release copy | app code |
 
 Motion follows `DESIGN.md` → *Motion principles*: ten principles, at most two per
 component, and a minor sub-component does not count against them. The durations

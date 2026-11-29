@@ -52,11 +52,11 @@ in the report which parts you relied on and that its source was not inspected.
 | `redis-connections` | redis/agent-skills `skills/redis-connections/SKILL.md` (Redis, Inc., v0.1.0) | Verified | the Redis client: shared connections, pipelining, client-side caching, socket timeouts, and the commands never to call in production | — |
 | `redis-core` | redis/agent-skills `skills/redis-core/SKILL.md` (Redis, Inc., v0.1.0) | Verified | the data model: which structure for which job, and colon-separated key names | — |
 | `icons-badges` | not inspected | Unverified | icon and badge patterns, and the motion that carries them | — |
-| `better-icons` | not inspected | Unverified | a second reading when an icon is ambiguous | — |
+| `better-icons` | better-auth/better-icons skills/better-icons/SKILL.md | Verified | a second reading when an icon is ambiguous | — |
 | `pikaicons-skills` | not inspected | Unverified | icon motion only — not an icon set | — |
 | `doodle` | not inspected | Unverified | a sketch or hand-drawn accent inside a note | — |
 | `vercel-ui-skills` | not inspected | Unverified | component structure for a new surface | — |
-| `impeccable` (`typeset`) | not inspected | Unverified | a typography pass over an existing surface | — |
+| `impeccable` | pbakaus/impeccable skills/impeccable/SKILL.md | Verified | design polish, contrast audit, and tightening typography | — |
 | `writing-guidelines` | not inspected | Unverified | voice, tone and house style for `docs/` prose | — |
 | `vercel-deploy` | not inspected | Unverified | Vercel-side deploy steps — the API project only | — |
 | `better-auth-best-practices` | not inspected | Unverified | a review of the sign-in flow's shape | — |
@@ -74,6 +74,12 @@ in the report which parts you relied on and that its source was not inspected.
 | `ln-120-reference-docs-creator` | not inspected | Unverified | reference pages: an API surface, options, tables of facts | — |
 | `ln-130-tasks-docs-creator` | not inspected | Unverified | runbooks and checklists someone executes | — |
 | `ln-140-test-docs-creator` | not inspected | Unverified | what a suite covers, and why | — |
+| `reverse-engineer-anything` | morluto/rea skills/reverse-engineer-anything/SKILL.md | Verified | reverse-engineering layout hierarchies, state flow, and interaction models | — |
+| `ui-ux-pro-max` | nextlevelbuilder/ui-ux-pro-max-skill skills/ui-ux-pro-max/SKILL.md | Verified | UI/UX design intelligence: contrast, touch targets, spacing, layout hierarchy | — |
+| `cro` | coreyhaines31/marketingskills skills/cro/SKILL.md | Verified | interaction conversion, form friction reduction, and layout clarity | — |
+| `seo-audit` | coreyhaines31/marketingskills skills/seo-audit/SKILL.md | Verified | technical SEO, meta tags, and document structure on public routes | — |
+| `marketing-psychology` | coreyhaines31/marketingskills skills/marketing-psychology/SKILL.md | Verified | cognitive load reduction, choice architecture, and user action framing | — |
+| `social` | coreyhaines31/marketingskills skills/social/SKILL.md | Verified | public release summaries and documentation copywriting | — |
 | `scheduling-and-queue` | social-media-skills/skills `skills/scheduling-and-queue/SKILL.md` (v1.0.0) | Rejected | scheduling and publishing **social media** posts through WoopSocial — not applicable: this app schedules no social content and has no connected-account surface. Its one transferable rule is already this repo's: never take a side-effectful action without showing exactly what will happen | — |
 | `platform-encryption-configure` | forcedotcom/sf-skills `skills/platform-encryption-configure/SKILL.md` | Rejected | Salesforce Platform Encryption — not applicable: this repository is Express and MongoDB, with no Salesforce surface | — |
 | `popups` | coreyhaines31/marketingskills `skills/popups/SKILL.md` (v2.0.4) | Rejected | popup, modal and banner conversion work — not applicable yet: no popups, no email capture, no CRO experiments in `client/`. Revisit if a waitlist or announcement surface is added | — |
