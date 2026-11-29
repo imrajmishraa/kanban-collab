@@ -19,9 +19,11 @@ Say so before the first edit.
    `DESIGN.md`, then the component (`DESIGN.md` → *Adding to the system*). A value
    that no token expresses is a new token in `index.css`, with a value in
    **both** themes. Never a colour literal (`lint:colors`).
-3. **Place it by the import matrix** (`change-rules.md` §4): `components/` if two
-   areas need it, otherwise inside the feature that owns it. One component per
-   file, named export, ≤ 400 lines, ≤ 8 props.
+3. **Place it by the import matrix & folder structure** (`change-rules.md` §4 & `react-folder-structure`):
+   - `components/` if two distinct areas need it; otherwise inside the feature directory `features/<FeatureName>/`.
+   - Feature structure: root component `FeatureName.tsx`, local types in `types.ts`, sub-components in `components/`, multi-use internal pieces in `shared/`, feature-scoped hooks in `hooks/use<Name>.ts`, and scoped stores in `stores/use<Name>Store.ts`.
+   - Naming: PascalCase `.tsx` for components, camelCase `.ts` for hooks/utilities/stores, `types.ts` for types.
+   - One component per file, named exports, ≤ 400 lines, ≤ 8 props. Direct imports only (`@/`) — no barrel index re-exports for internal parts.
 4. **Compose, do not flag.** Variants are one `variant`/`size` prop, not a row of
    booleans (`vercel-composition-patterns`). Parts that always travel together are a compound component
    (`Card`, `Card.Header`, `Card.Body`, `Card.Footer`), not a prop per slot. State lives in the parent or a

@@ -3,14 +3,19 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Add01Icon,
   ArrowUp01Icon,
+  ArrowUpRight01Icon,
   ComputerIcon,
+  Copy01Icon,
   Folder01Icon,
   GitBranchIcon,
   Mic01Icon,
   SparklesIcon,
+  ThumbsDownIcon,
+  ThumbsUpIcon,
 } from "@hugeicons/core-free-icons";
 
 import { useTerminalStore } from "@/stores/terminalStore";
+import { useAppConfig } from "@/stores/appConfig";
 
 interface AntigravityComposerProps {
   onSend?: (text: string) => void;
@@ -74,8 +79,110 @@ export default function AntigravityComposer({
     }
   };
 
+  const [showMessageCard, setShowMessageCard] = useState(true);
+  const setRightMode = useAppConfig((s) => s.layout.main.right.setMode);
+
   return (
-    <div className="relative mx-auto w-full max-w-2xl px-4 pb-4">
+    <div className="relative mx-auto w-full max-w-2xl px-4 pb-4 flex flex-col gap-3">
+      {/* Antigravity Verified Status Card (as shown in desktop session) */}
+      {showMessageCard && (
+        <div className="rounded-2xl border border-(--hairline) bg-(--bg-card)/95 p-4 backdrop-blur-md text-[13px] text-(--text-primary)">
+          <div className="space-y-2">
+            <p className="text-(--text-secondary) leading-relaxed">
+              Gemini 3.5 Pro, Claude 3.7 Sonnet), and command dispatcher.
+            </p>
+
+            <div className="rounded-lg bg-(--bg-surface) p-3 font-mono text-[11px] space-y-1 border border-(--hairline)">
+              <div className="font-semibold text-(--text-primary) pb-1">
+                • Verification Gates:
+              </div>
+              <div className="text-(--text-secondary) pl-2 space-y-0.5">
+                <div>- tsc -b : 0 errors</div>
+                <div>- eslint . : 0 errors, 0 warnings</div>
+                <div>- prettier --check : 100% compliant</div>
+                <div>- lint:colors : 0 new findings</div>
+                <div>- lint:paths : 0 new findings</div>
+                <div>- lint:surface : 0 new findings</div>
+                <div>
+                  - lint:motion : 0 new findings (motion-reduce:transition-none
+                  enforced)
+                </div>
+                <div>
+                  - vitest run : 54/54 test suites passed (529/529 tests)
+                </div>
+              </div>
+            </div>
+
+            <p className="text-(--text-secondary) text-xs">
+              You can view the updated interface in your browser at{" "}
+              <a
+                href="http://localhost:5173"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-(--link) hover:underline"
+              >
+                http://localhost:5173
+                <HugeiconsIcon icon={ArrowUpRight01Icon} size={12} />
+              </a>
+            </p>
+
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setRightMode("panel")}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-(--tint-4) hover:bg-(--tint-6) text-xs font-medium text-(--text-secondary) transition-colors motion-reduce:transition-none cursor-pointer"
+              >
+                <span>1 file changed +9 -9</span>
+                <span className="opacity-60">&gt;</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setRightMode("panel")}
+                className="px-3 py-1 rounded-md bg-(--link) text-(--solid-text) text-xs font-medium hover:opacity-90 transition-opacity motion-reduce:transition-none cursor-pointer"
+              >
+                Review
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-(--hairline) text-[11px] text-(--text-muted)">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Thumbs up"
+                  className="p-1 rounded hover:bg-(--bg-hover) hover:text-(--text-primary) cursor-pointer"
+                >
+                  <HugeiconsIcon icon={ThumbsUpIcon} size={14} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Thumbs down"
+                  className="p-1 rounded hover:bg-(--bg-hover) hover:text-(--text-primary) cursor-pointer"
+                >
+                  <HugeiconsIcon icon={ThumbsDownIcon} size={14} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Copy response"
+                  className="p-1 rounded hover:bg-(--bg-hover) hover:text-(--text-primary) cursor-pointer"
+                >
+                  <HugeiconsIcon icon={Copy01Icon} size={14} />
+                </button>
+                <span className="ml-2">1m ago</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowMessageCard(false)}
+                className="text-[11px] text-(--text-muted) hover:text-(--text-primary) cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="transition-colors motion-reduce:transition-none duration-150 flex flex-col rounded-2xl border border-(--hairline) bg-(--bg-card)/90 backdrop-blur-md p-3 focus-within:border-(--hairline-strong)">
         {/* Top Context Pills (Host / Repo / Branch) */}
         <div className="flex items-center gap-2 pb-2 text-[11px] font-mono text-(--text-muted) border-b border-(--hairline)/50 select-none">

@@ -341,6 +341,7 @@ which one wins when two disagree is in
 | `seo-audit` | auditing marketing landing pages for SEO compliance and meta structure | internal app views |
 | `marketing-psychology` | UX framing, cognitive load reduction, and clear user action hierarchy | dark patterns or manipulative tactics |
 | `social` | generating changelog and product release copy | app code |
+| `react-folder-structure` | organizing files and directories: feature-based folder structure, scoped hooks/stores, and naming conventions | overriding import paths or barrel-file constraints |
 
 Motion follows `DESIGN.md` → *Motion principles*: ten principles, at most two per
 component, and a minor sub-component does not count against them. The durations

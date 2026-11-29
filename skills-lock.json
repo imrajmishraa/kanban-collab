@@ -73,6 +73,12 @@
       "skillPath": "skills/marketing-psychology/SKILL.md",
       "computedHash": "172a25a97b4c7b67893d32322d83c82f982c9a96961ad9cfe139931fe67a0be7"
     },
+    "react-folder-structure": {
+      "source": "philipp-luchsinger/react-folder-structure",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "3905bed11f87fd7e19a6a6e6f29d0ab87492a5622aace184bd2c6a4b73043cbb"
+    },
     "reverse-engineer-anything": {
       "source": "morluto/rea",
       "sourceType": "github",

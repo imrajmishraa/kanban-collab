@@ -4,6 +4,7 @@ import {
   ExpandIcon,
   FileCodeIcon,
   GitCommitIcon,
+  Image01Icon,
   LayoutAlignRightIcon,
   PlusSignIcon,
   Task01Icon,
@@ -13,7 +14,7 @@ import {
 import { cn } from "@/lib/cn";
 import { Tooltip } from "@/components/Tooltips/ToolTip";
 
-export type SidecarTab = "tasks" | "review" | "swarm" | "code";
+export type SidecarTab = "tasks" | "media" | "review" | "swarm" | "code";
 
 interface SidecarHeaderProps {
   activeTab: SidecarTab;
@@ -51,6 +52,26 @@ export default function SidecarHeader({
             className="text-(--link)"
           />
           <span>Tasks</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("media")}
+          className={cn(
+            "flex items-center gap-1.5 px-2.5 py-1 rounded text-xs transition-colors motion-reduce:transition-none cursor-pointer shrink-0",
+            activeTab === "media"
+              ? "bg-(--bg-card) text-(--text-primary) font-medium border border-(--hairline)"
+              : "text-(--text-muted) hover:text-(--text-secondary) hover:bg-(--bg-hover)",
+          )}
+        >
+          <HugeiconsIcon
+            icon={Image01Icon}
+            size={13}
+            className="text-(--warning)"
+          />
+          <span className="truncate max-w-32 font-mono text-[11px]">
+            Media 179597...
+          </span>
         </button>
 
         <button

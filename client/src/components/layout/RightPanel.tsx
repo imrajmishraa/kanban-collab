@@ -15,6 +15,7 @@ import { RAIL_MIN, besideMax, couple, panelDragLevel } from "@/lib/panelCouple";
 
 import PanelHeader from "@/components/layout/PanelHeader";
 import SidecarHeader, { type SidecarTab } from "./SidecarHeader";
+import SidecarMediaTab from "./SidecarMediaTab";
 import SidecarReviewTab from "./SidecarReviewTab";
 import SidecarSwarmTab from "./SidecarSwarmTab";
 import SidecarTasksTab from "./SidecarTasksTab";
@@ -325,6 +326,7 @@ export default function RightPanel({
       {/* Main Tab Content */}
       <div className="min-h-0 flex-1 flex flex-col overflow-y-auto">
         {activeTab === "tasks" && <SidecarTasksTab />}
+        {activeTab === "media" && <SidecarMediaTab />}
         {activeTab === "review" && <SidecarReviewTab />}
         {activeTab === "swarm" && <SidecarSwarmTab />}
         {activeTab === "code" && (

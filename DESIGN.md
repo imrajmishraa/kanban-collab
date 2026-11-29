@@ -584,6 +584,10 @@ Synthesised from `vercel-composition-patterns`, `ui-ux-pro-max`, `web-design-gui
    - Never introduce hardcoded hex, rgb, hsl, or raw utility color values (`text-white`, `bg-blue-500`).
 7. **Intent storage**:
    - One writer per piece of state. Never persist intermediate layout measurements or transient hover states.
+8. **Feature folder structure and naming conventions (`react-folder-structure`)**:
+   - Self-contained feature directory layout: `FeatureName.tsx` (root export), `types.ts` (local feature types), `components/` (sub-components), `shared/` (multi-use internal components), `hooks/` (feature hooks), and `stores/` (scoped feature stores).
+   - Naming: `PascalCase.tsx` for components, `useCamelCase.ts` for hooks, `useCamelCaseStore.ts` for stores, `types.ts` for feature types, and `camelCase.ts` for utilities.
+   - Named exports preferred. Direct imports (`@/`) rather than internal barrel re-exports.
 
 ## Toasts
 
