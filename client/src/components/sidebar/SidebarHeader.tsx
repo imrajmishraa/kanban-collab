@@ -31,57 +31,42 @@ const SidebarHeader = ({ collapsed }: SidebarHeaderProps) => {
 
   if (collapsed) {
     return (
-      <div className="group/expand relative flex h-12 shrink-0 items-center justify-center">
-        <Tooltip
-          label="Hide"
-          highlight={isMac ? "⌘ ⇧ B" : "Ctrl ⇧ B"}
-          side="right"
-          shape="solid"
-          size="md"
-          gap={10}
-        >
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              setMode("hidden");
-            }}
-            aria-label="Hide sidebar"
-            className="
-            group relative flex size-9 cursor-pointer
-            items-center ml-1 justify-center
-            hover:rounded-lg
-            transition-colors
-            hover:bg-(--bg-hover)
-          "
+      <div className="group/expand relative flex shrink-0 items-center justify-center pt-3 pb-1">
+        <div className="flex flex-col items-center gap-1 rounded-2xl border border-(--hairline) bg-(--bg-surface) p-1">
+          <Tooltip
+            label="Expand sidebar"
+            highlight={isMac ? "⌘B" : "Ctrl B"}
+            side="right"
+            shape="solid"
+            size="md"
+            gap={10}
           >
-            {/* Logo, visible normally, hidden on hover */}
-            <KanbanIcon
-              size={22}
-              variant="upper"
-              className="transition-opacity duration-150 group-hover:opacity-0 motion-reduce:transition-none"
-            />
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                setMode("expanded");
+              }}
+              aria-label="Expand sidebar"
+              className="group relative flex size-9 cursor-pointer items-center justify-center rounded-xl transition-colors duration-150 motion-reduce:transition-none hover:bg-(--bg-hover)"
+            >
+              {/* Logo, visible normally, hidden on hover */}
+              <KanbanIcon
+                size={20}
+                variant="upper"
+                className="transition-opacity duration-150 group-hover:opacity-0 motion-reduce:transition-none"
+              />
 
-            {/* Hover hint, hidden normally, visible on hover: a pointer when
-                the rail opens by hovering, an arrow when it opens on click. */}
-            <HugeiconsIcon
-              icon={LayoutAlignLeftIcon}
-              size={18}
-              strokeWidth={1.8}
-              className="
-              absolute
-              text-(--text-muted)
-              opacity-0
-              scale-75
-              transition-[opacity,scale,color] duration-150
-              motion-reduce:transition-none
-              group-hover:scale-100
-              group-hover:opacity-100
-              group-hover:text-(--text-primary)
-            "
-            />
-          </button>
-        </Tooltip>
+              {/* Hover hint, hidden normally, visible on hover */}
+              <HugeiconsIcon
+                icon={LayoutAlignLeftIcon}
+                size={18}
+                strokeWidth={1.8}
+                className="absolute text-(--text-muted) opacity-0 scale-75 transition-[opacity,scale,color] duration-150 motion-reduce:transition-none group-hover:scale-100 group-hover:opacity-100 group-hover:text-(--text-primary)"
+              />
+            </button>
+          </Tooltip>
+        </div>
       </div>
     );
   }

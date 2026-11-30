@@ -344,6 +344,9 @@ which one wins when two disagree is in
 | `react-folder-structure` | organizing files and directories: feature-based folder structure, scoped hooks/stores, and naming conventions | overriding import paths or barrel-file constraints |
 | `reactprinciples-folder-structure` | scaffold feature-sliced directories with components, hooks, stores, and barrel index files | replacing existing direct module import patterns |
 | `chunking-strategy` | code and data chunking strategies for bundle sizing and text segmentation | changing runtime document parsing models |
+| `button-states` | designing comprehensive button interaction states (rest, hover, active, focus, disabled, loading) | raw custom palette choices |
+| `vibrant` | bold visual hierarchy, accessible contrast, and lively styling details | overriding DESIGN.md token rules |
+| `agent-browser` | browser automation, visual regression verification and live web app inspection | non-interactive unit tests |
 
 Motion follows `DESIGN.md` → *Motion principles*: ten principles, at most two per
 component, and a minor sub-component does not count against them. The durations

@@ -185,7 +185,14 @@ export default function SidebarSearch({ collapsed }: SidebarSearchProps) {
   };
 
   return (
-    <div ref={containerRef} className="relative ml-2.5 mr-2.5">
+    <div
+      ref={containerRef}
+      className={
+        collapsed
+          ? "relative flex w-full justify-center py-1"
+          : "relative ml-2.5 mr-2.5"
+      }
+    >
       {collapsed ? (
         <div className="flex justify-center">
           <Tooltip
@@ -206,7 +213,7 @@ export default function SidebarSearch({ collapsed }: SidebarSearchProps) {
               }}
               aria-label="Find functions"
               aria-expanded={open}
-              className="flex size-10 cursor-pointer items-center justify-center rounded-lg text-(--text-muted) transition-colors duration-200  hover:text-(--text-primary)"
+              className="flex size-10 cursor-pointer items-center justify-center rounded-xl text-(--text-muted) transition-colors duration-150 motion-reduce:transition-none hover:bg-(--bg-hover) hover:text-(--text-primary)"
             >
               <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={1.6} />
             </button>

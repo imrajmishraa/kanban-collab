@@ -127,7 +127,7 @@ export default function SidebarFooter({
             onClick={() => toggle("account")}
             aria-label="Account"
             aria-expanded={panel === "account"}
-            className="flex size-10 cursor-pointer items-center justify-center rounded-lg transition-colors duration-200 motion-reduce:transition-none"
+            className="flex size-10 cursor-pointer items-center justify-center rounded-xl transition-colors duration-150 hover:bg-(--bg-hover) motion-reduce:transition-none"
           >
             <Avatar
               member={{

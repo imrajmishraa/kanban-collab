@@ -1,0 +1,132 @@
+/* -------------------------------------------------------------------------- */
+/* Button interactive states and polishing classes (button-states & vibrant)  */
+/* Follows DESIGN.md: depth via hairlines, no box-shadows, durations <= 300ms */
+/* -------------------------------------------------------------------------- */
+
+@layer components {
+  /* Polish button base */
+  .btn-polish {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border-radius: var(--radius-md, 0.5rem);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+    user-select: none;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      transform 100ms ease;
+  }
+
+  .btn-polish:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .btn-polish:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn-polish:disabled,
+  .btn-polish[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+    transform: none;
+  }
+
+  /* Primary polish variant */
+  .btn-polish-primary {
+    background-color: var(--accent);
+    color: var(--text-inverse, #ffffff);
+    border: 1px solid transparent;
+  }
+  .btn-polish-primary:hover:not(:disabled) {
+    background-color: var(--accent-hover, var(--tint-12));
+  }
+  .btn-polish-primary:active:not(:disabled) {
+    background-color: var(--accent-active, var(--tint-14));
+  }
+
+  /* Secondary / outlined polish variant */
+  .btn-polish-secondary {
+    background-color: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--hairline);
+  }
+  .btn-polish-secondary:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+    border-color: var(--hairline-strong);
+  }
+  .btn-polish-secondary:active:not(:disabled) {
+    background-color: var(--bg-active);
+  }
+
+  /* Ghost / icon button polish variant */
+  .btn-polish-ghost {
+    background-color: transparent;
+    color: var(--text-muted);
+    border: 1px solid transparent;
+  }
+  .btn-polish-ghost:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+  }
+  .btn-polish-ghost:active:not(:disabled) {
+    background-color: var(--bg-active);
+    color: var(--text-primary);
+  }
+
+  /* Strip dock item button */
+  .btn-strip-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    position: relative;
+    cursor: pointer;
+    color: var(--text-muted);
+    background-color: transparent;
+    border: 1px solid transparent;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      transform 100ms ease;
+  }
+  .btn-strip-item:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+  }
+  .btn-strip-item:active:not(:disabled) {
+    transform: scale(0.95);
+    background-color: var(--bg-active);
+  }
+  .btn-strip-item[data-active="true"],
+  .btn-strip-item.active {
+    background-color: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .btn-strip-item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-polish,
+    .btn-strip-item {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+}

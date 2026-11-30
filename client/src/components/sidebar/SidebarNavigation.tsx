@@ -3,12 +3,15 @@ import { NavLink, useLocation } from "react-router-dom";
 
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  Add01Icon,
   ArrowRight01Icon,
   DashboardSquare02Icon,
 } from "@hugeicons/core-free-icons";
 
 import { SidebarItem } from "@/features/dashboard";
 import { Avatar } from "@/components/board/Avatar";
+import { Tooltip } from "@/components/Tooltips/ToolTip";
+import { useNewWorkspaceDialog } from "@/components/dashboard/workspace/create/newWorkspaceDialog.context";
 
 import { avatarColor } from "@/features/boards";
 import { useActiveWorkspace } from "@/stores/activeWorkspace";
@@ -76,6 +79,7 @@ const SidebarNavigation = ({ collapsed }: SidebarNavigationProps) => {
   const routeKey = `${pathname}${search}`;
 
   const { activeWorkspaceId, activeWorkspaceName } = useActiveWorkspace();
+  const { open: openNewWorkspace } = useNewWorkspaceDialog();
 
   /* Shares the cache with the sidebar's own workspace list, so this does not
      add a request. */
@@ -176,11 +180,14 @@ const SidebarNavigation = ({ collapsed }: SidebarNavigationProps) => {
   };
 
   /* Collapsed, a drilldown has no room to expand into, so the row becomes a
-     plain link to its first page. */
+     plain link to its first page. Centered vertical dock strip matching DESIGN.md */
   if (collapsed) {
     return (
-      <nav aria-label="Main navigation" className="py-1 ml-4">
-        <div className="flex flex-col gap-0.5">
+      <nav
+        aria-label="Main navigation"
+        className="flex w-full flex-col items-center py-1"
+      >
+        <div className="flex w-full flex-col items-center gap-1.5">
           {[
             { ...home, iconNode: homeIcon },
             ...primary
@@ -216,6 +223,28 @@ const SidebarNavigation = ({ collapsed }: SidebarNavigationProps) => {
               end={"key" in entry && entry.key === home.key}
             />
           ))}
+
+          {/* Hairline divider & quick new workspace dock button */}
+          <div className="my-1.5 h-px w-6 bg-(--hairline)" />
+          <Tooltip
+            label="New workspace"
+            side="right"
+            shape="solid"
+            size="md"
+            gap={10}
+          >
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                openNewWorkspace();
+              }}
+              aria-label="New workspace"
+              className="flex size-10 cursor-pointer items-center justify-center rounded-xl text-(--text-muted) transition-colors duration-150 motion-reduce:transition-none hover:bg-(--bg-hover) hover:text-(--text-primary)"
+            >
+              <HugeiconsIcon icon={Add01Icon} size={18} strokeWidth={1.8} />
+            </button>
+          </Tooltip>
         </div>
       </nav>
     );

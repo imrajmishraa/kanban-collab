@@ -34,13 +34,15 @@ export default function SidebarItem({
           "transition-colors duration-200",
 
           collapsed
-            ? "w-10 justify-center px-0"
+            ? "w-10 justify-center px-0 rounded-xl"
             : nested
-              ? "w-full justify-start gap-2 pr-3 pl-9"
-              : "w-full justify-start gap-3 px-3",
+              ? "w-full justify-start gap-2 pr-3 pl-9 rounded-lg"
+              : "w-full justify-start gap-3 px-3 rounded-lg",
 
           isActive
-            ? "bg-(--tint-6) text-(--text-primary)"
+            ? collapsed
+              ? "bg-(--tint-12) text-(--accent) border border-(--hairline-strong)"
+              : "bg-(--tint-6) text-(--text-primary)"
             : "text-(--text-secondary) hover:bg-(--tint-4) hover:text-(--text-primary)",
         ].join(" ")
       }
