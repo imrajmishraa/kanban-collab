@@ -24,8 +24,17 @@ export default function SidebarPanelLayout() {
       <Panel
         id="sidebar"
         defaultSize={initial.rail}
-        minSize={SHELL.left.min}
+        minSize={
+          mode === "hidden"
+            ? 0
+            : mode === "collapsed"
+              ? SHELL.left.collapsed
+              : SHELL.left.min
+        }
         maxSize={SHELL.left.max}
+        collapsible
+        collapsedSize={0}
+        collapsedThreshold={SHELL.slop}
         /* Pixels, because the model is in pixels: a rail at 280 stays 280 when the
            window grows, instead of scaling with the group. */
         groupResizeBehavior="preserve-pixel-size"
