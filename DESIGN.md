@@ -509,12 +509,20 @@ and provide semantic easing curves:
 
 ### Component motion contract
 
-Every interactive component must observe these five rules:
+Every interactive component must observe these six rules:
 1. **No `transition-all`**: Name specific properties explicitly (`transition-colors`, `transition-opacity`, `transition-transform`, `transition-[width]`).
 2. **Reduced motion mandatory**: Every transition MUST include `motion-reduce:transition-none`. Place it within the first 240 characters of `className` so static checkers verify it.
-3. **Interactive state quartet**: A clickable element defines `hover`, `focus-visible`, `active`, and `disabled` states. Hover is never the only path.
+3. **Interactive state sextet (`button-states` & `vibrant`)**: A clickable control implements six complete states:
+   - **Rest**: Base color, cursor pointer.
+   - **Hover**: Subtle lightness/tint shift with smooth easing (`transition-colors duration-150`). Hover states must **never snap**.
+   - **Active / Pressed**: Darker/active tint with tactile scale-down (`transform: scale(0.98)` or `scale(0.97)` for 100ms).
+   - **Focus-Visible**: 2px visible `--accent` focus ring with `outline-offset: 2px` (no fill change).
+   - **Disabled**: Low contrast (opacity 0.45), cursor `not-allowed`, pointer-events none.
+   - **Loading**: Spinner or subtle shimmer, non-interactive.
+   Classes are consolidated in `client/src/styles/buttons.css` (`.btn-polish`, `.btn-strip-item`) and `client/src/styles/menu.css` (`.menu-polish`, `.menu-polish-item`).
 4. **Duration ceiling**: Interactive feedback is ≤ 150ms; layout transitions are ≤ 300ms.
 5. **No animated box shadows**: Shadows are forbidden by design (`--hairline` defines depth); never animate `box-shadow`.
+6. **Transitions-agent CI verification**: `npx transitions-agent` validates motion scores, detects snapping hover states, and catches overlays with missing enter/exit transitions. Pull requests are verified via `.github/workflows/transitions-agent.yml` and `.github/workflows/transitions-fix.yml`.
 
 ## Layout
 
@@ -530,6 +538,11 @@ within 32px of a floor means the floor; past that a rail becomes the strip and a
 column closes. The rail has three modes — `collapsed`, `expanded`, `hidden` — and
 a hover preview is a flag, not a mode: it opens over the page at the width the
 rail is stored at, reserves nothing, and ends 140ms after the pointer leaves it.
+In `collapsed` mode (72px), the rail renders as a centered vertical dock strip:
+top rounded pill capsule (`rounded-2xl border border-(--hairline) bg-(--bg-surface) p-1`)
+holding the logo/expand button, middle navigation icons centered (40px touch targets,
+`rounded-xl`, with active items in a soft highlight container `bg-(--tint-12) text-(--accent) border border-(--hairline-strong)`),
+and a bottom group with a hairline divider, quick new-workspace `+` button, and avatar footer.
 The navbar belongs to the board's column, fixed to the top and bounded by the two
 pane widths; its surface is a gradient that fades upward rather than a border, and
 at full width there is no bar. Dividers are hairlines: the column's edge is always

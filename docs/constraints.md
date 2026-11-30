@@ -216,7 +216,7 @@ A change is done when all of these pass. Run them yourself before asking for
 review; CI runs the same list.
 
 1. `npm run check` passes in every package you touched — that includes
-   `lint:surface --strict` (client) and `lint:layers --strict` (server).
+   `lint:surface --strict`, `lint:motion --strict` (client) and `lint:layers --strict` (server).
 2. `node scripts/check-change-budget.mjs` is within budget, or the commit
    carries a `Change-Budget-Exception:` trailer explaining why it cannot be
    split.

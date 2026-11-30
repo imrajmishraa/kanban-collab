@@ -268,9 +268,27 @@ Check for these before you call something done.
   `motion-reduce:transition-none` on every transition, and never animate
   `box-shadow`. A control has a hover, focus-visible, active and disabled state;
   it gets a transition only if the transition answers a question.
-- `npx transitions-agent` (scan) may be run to read its findings. **`fix` is the
-  developer's**: it applies a diff on a "yes", and its `revamp` mode replaces
-  motion wholesale, which `DESIGN.md` has not agreed to.
+- **Interactive Control States (`button-states` & `vibrant`).** Every clickable
+  control (button, icon item, menu row, toggle) implements the complete 6-state
+  model: Rest (base token), Hover (lightness shift with smooth transition ≤ 150ms),
+  Active/Pressed (noticeable active tint with `scale(0.98)` or `scale(0.97)` press
+  feedback), Focus-Visible (2px visible `--accent` focus ring), Disabled
+  (opacity 0.45, cursor `not-allowed`, pointer-events none), and Loading
+  (spinner/pulse). Reference and use classes from `client/src/styles/buttons.css`
+  and `client/src/styles/menu.css`.
+- **Collapsed Sidebar Dock Strip.** When the rail is in `collapsed` mode (72px
+  width), it renders as a centered vertical dock strip:
+  1. Top: Rounded container capsule (`rounded-2xl border border-(--hairline) bg-(--bg-surface) p-1`)
+     holding the logo / expand button.
+  2. Middle: Vertically centered navigation icons (40px touch targets, `rounded-xl`,
+     with active items wearing a soft highlight container `bg-(--tint-12) text-(--accent) border border-(--hairline-strong)`).
+  3. Bottom: Hairline divider (`w-6 bg-(--hairline)`), quick new-workspace `+` button,
+     and account avatar.
+- **`transitions-agent` & CI Automation.** Run `npx transitions-agent` (scan) to detect
+  snapping hovers, missing overlay transitions, and hardcoded duration literals.
+  GitHub Actions CI workflows (`.github/workflows/transitions-agent.yml` and
+  `transitions-fix.yml`) score PR motion and track regressions. Automated fixes via
+  `npx transitions-agent fix` / `--mode revamp` require an authenticated license key.
 
 ---
 

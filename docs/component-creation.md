@@ -33,14 +33,16 @@ Say so before the first edit.
 5a. **Type**: only `font-sans`, `font-display` (headings) and `font-mono`. No
     inline `font-family`, no fourth face, no size outside the scale in
     `DESIGN.md`.
-6. **Every state exists**: default, hover, `focus-visible`, active, disabled,
-   loading, error, empty. Hover is never the only path (`web-design-guidelines`); touch target ≥ 44×44
-   (`h-11`, `ui-ux-pro-max`); an icon-only control has `aria-label` **and** a tooltip with the
-   same string.
+6. **Every state exists (`button-states` & `vibrant`)**: rest, hover, `focus-visible`,
+   active/pressed (tactile `scale(0.98)` / `scale(0.97)`), disabled, loading. Hover is never
+   the only path (`web-design-guidelines`) and must never snap (smooth `transition-colors duration-150`);
+   touch target ≥ 44×44 (`h-11`, `ui-ux-pro-max`); an icon-only control has `aria-label` **and** a
+   tooltip with the same string. Reference classes in `styles/buttons.css` and `styles/menu.css`.
 7. **Motion**: pick at most two principles from `DESIGN.md` → *Motion principles*.
    Consult `transitions-dev` for archetypal durations and curves (e.g. 250ms/150ms dropdowns on `cubic-bezier(0.22, 1, 0.36, 1)`).
    Name properties specifically (`transition-colors`, `transition-opacity`, `transition-transform`) — never `transition-all`.
    Every transition carries `motion-reduce:transition-none` within the first 240 chars of `className`. Zero motion is a valid answer.
+   Validate with `npx transitions-agent` (checked on pull requests via `.github/workflows/transitions-agent.yml`).
 8. **Test next to it** (`Name.test.tsx`), named after the rule it protects:
    `"icon-only button exposes its tooltip text as aria-label"`.
 9. **Gates**: `npm run check` in `client/`, `node scripts/check-change-budget.mjs`.
