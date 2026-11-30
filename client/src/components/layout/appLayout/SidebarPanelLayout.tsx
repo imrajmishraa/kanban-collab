@@ -31,7 +31,13 @@ export default function SidebarPanelLayout() {
               ? SHELL.left.collapsed
               : SHELL.left.min
         }
-        maxSize={SHELL.left.max}
+        maxSize={
+          mode === "hidden"
+            ? 0
+            : mode === "collapsed"
+              ? SHELL.left.collapsed
+              : SHELL.left.max
+        }
         collapsible
         collapsedSize={0}
         collapsedThreshold={SHELL.slop}
@@ -63,16 +69,22 @@ export default function SidebarPanelLayout() {
           setResizing(true);
         }}
         onPointerUp={() => setResizing(false)}
-        className={dividerClass(open)}
+        className={dividerClass(open && mode !== "collapsed")}
         /* Inline: `base.css` sets `cursor: pointer` unlayered, and unlayered CSS
            beats every Tailwind `@layer utilities` class. */
-        style={{ cursor: open ? "col-resize" : undefined }}
+        style={{
+          cursor: open && mode !== "collapsed" ? "col-resize" : undefined,
+        }}
         aria-label="Resize the rail"
         aria-controls="sidebar"
         aria-valuenow={useAppConfig.getState().appearance.sidebar.width}
-        aria-valuemin={SHELL.left.min}
-        aria-valuemax={SHELL.left.max}
-        disabled={!open}
+        aria-valuemin={
+          mode === "collapsed" ? SHELL.left.collapsed : SHELL.left.min
+        }
+        aria-valuemax={
+          mode === "collapsed" ? SHELL.left.collapsed : SHELL.left.max
+        }
+        disabled={!open || mode === "collapsed"}
       />
     </>
   );

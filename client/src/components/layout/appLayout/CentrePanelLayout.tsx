@@ -2,7 +2,7 @@ import { useCallback, useRef } from "react";
 import type { ReactNode } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
 
-import DashboardNavbar from "@/components/sidebar/DashboardNavbar";
+import UniversalNavbar from "./UniversalNavbar";
 import { useAppConfig } from "@/stores/appConfig";
 import { useTerminalStore } from "@/stores/terminalStore";
 import { SHELL } from "@/lib/shellLayout";
@@ -61,16 +61,13 @@ export default function CentrePanelLayout({
           minSize={30}
           className="flex flex-col min-h-0"
         >
+          <UniversalNavbar />
+
           <main
-            className="flex h-full flex-col overflow-y-auto scroll-smooth"
+            className="flex flex-1 min-h-0 flex-col overflow-y-auto scroll-smooth"
             onScroll={onScroll}
           >
-            {/* The bar belongs to the board's column: the rail and the column are its
-                neighbours, not its parents. */}
-            <DashboardNavbar embedded />
-
-            {/* `fixed` takes the bar out of the flow, so its height is reserved here. */}
-            <div className="flex-1 pt-12">{children}</div>
+            <div className="flex-1">{children}</div>
 
             {/* Antigravity Desktop Composer */}
             <AntigravityComposer />

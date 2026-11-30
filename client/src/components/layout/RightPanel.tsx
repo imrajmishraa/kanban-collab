@@ -14,7 +14,9 @@ import { dampedWidth, snapToStops } from "@/lib/railDrag";
 import { RAIL_MIN, besideMax, couple, panelDragLevel } from "@/lib/panelCouple";
 
 import PanelHeader from "@/components/layout/PanelHeader";
-import SidecarHeader, { type SidecarTab } from "./SidecarHeader";
+import { useSidecarStore } from "@/stores/sidecarStore";
+import RightPanelNavbar from "./RightPanelNavbar";
+import RightPanelOverview from "./RightPanelOverview";
 import SidecarMediaTab from "./SidecarMediaTab";
 import SidecarReviewTab from "./SidecarReviewTab";
 import SidecarSwarmTab from "./SidecarSwarmTab";
@@ -66,7 +68,7 @@ export default function RightPanel({
 
   const [dragging, setDragging] = useState(false);
   const [moving, setMoving] = useState(false);
-  const [activeTab, setActiveTab] = useState<SidecarTab>("tasks");
+  const activeSection = useSidecarStore((s) => s.activeSection);
 
   const startX = useRef(0);
   const startWidth = useRef(0);
@@ -313,9 +315,7 @@ export default function RightPanel({
           onClose={() => setMode("off")}
         />
       ) : (
-        <SidecarHeader
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
+        <RightPanelNavbar
           level={level}
           isMac={isMac}
           onToggleLevel={toggleLevel}
@@ -323,13 +323,14 @@ export default function RightPanel({
         />
       )}
 
-      {/* Main Tab Content */}
+      {/* Main Section Content */}
       <div className="min-h-0 flex-1 flex flex-col overflow-y-auto">
-        {activeTab === "tasks" && <SidecarTasksTab />}
-        {activeTab === "media" && <SidecarMediaTab />}
-        {activeTab === "review" && <SidecarReviewTab />}
-        {activeTab === "swarm" && <SidecarSwarmTab />}
-        {activeTab === "code" && (
+        {activeSection === "overview" && <RightPanelOverview />}
+        {activeSection === "tasks" && <SidecarTasksTab />}
+        {activeSection === "media" && <SidecarMediaTab />}
+        {activeSection === "review" && <SidecarReviewTab />}
+        {activeSection === "swarm" && <SidecarSwarmTab />}
+        {(activeSection === "code" || activeSection === "files") && (
           <div className="flex h-full flex-col p-3 font-mono text-xs select-text overflow-y-auto">
             <p className="text-(--text-muted) mb-2">
               // client/src/stores/terminalStore.ts
@@ -351,6 +352,22 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
   // Antigravity terminal state...
 }));`}
             </pre>
+          </div>
+        )}
+        {activeSection === "browser" && (
+          <div className="flex flex-1 flex-col items-center justify-center p-6 text-center text-xs text-(--text-muted)">
+            <p className="font-medium text-(--text-secondary)">
+              Browser Preview
+            </p>
+            <p className="mt-1">
+              Enter a URL in the search bar to preview a page.
+            </p>
+          </div>
+        )}
+        {activeSection === "plugins" && (
+          <div className="flex flex-1 flex-col items-center justify-center p-6 text-center text-xs text-(--text-muted)">
+            <p className="font-medium text-(--text-secondary)">Plugins</p>
+            <p className="mt-1">No active workspace plugins enabled.</p>
           </div>
         )}
       </div>
