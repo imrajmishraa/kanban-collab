@@ -342,6 +342,8 @@ which one wins when two disagree is in
 | `marketing-psychology` | UX framing, cognitive load reduction, and clear user action hierarchy | dark patterns or manipulative tactics |
 | `social` | generating changelog and product release copy | app code |
 | `react-folder-structure` | organizing files and directories: feature-based folder structure, scoped hooks/stores, and naming conventions | overriding import paths or barrel-file constraints |
+| `reactprinciples-folder-structure` | scaffold feature-sliced directories with components, hooks, stores, and barrel index files | replacing existing direct module import patterns |
+| `chunking-strategy` | code and data chunking strategies for bundle sizing and text segmentation | changing runtime document parsing models |
 
 Motion follows `DESIGN.md` → *Motion principles*: ten principles, at most two per
 component, and a minor sub-component does not count against them. The durations

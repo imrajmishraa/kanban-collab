@@ -1,13 +1,9 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Outlet } from "react-router-dom";
 
-const DashboardSidebar = lazy(
-  () => import("@components/sidebar/DashboardSidebar"),
-);
-const DashboardNavbar = lazy(
-  () => import("@components/sidebar/DashboardNavbar"),
-);
-const RightPanel = lazy(() => import("@components/layout/RightPanel"));
+import DashboardSidebar from "@/components/sidebar/DashboardSidebar";
+import DashboardNavbar from "@/components/sidebar/DashboardNavbar";
+import RightPanel from "@/components/layout/RightPanel";
 
 import { NewWorkspaceDialogProvider } from "@/components/dashboard/workspace/create/NewWorkspaceDialogProvider";
 

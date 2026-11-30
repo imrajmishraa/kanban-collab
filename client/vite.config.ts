@@ -84,7 +84,7 @@ export default defineConfig(({ mode }) => ({
 
   build: {
     sourcemap: false,
-    chunkSizeWarningLimit: 400,
+    chunkSizeWarningLimit: 600,
 
     rolldownOptions: {
       onwarn(warning, defaultHandler) {
@@ -116,6 +116,16 @@ export default defineConfig(({ mode }) => ({
               name: "query-vendor",
               test: /node_modules\/(@tanstack|axios)/,
               minSize: 20_000,
+            },
+            {
+              name: "panels-vendor",
+              test: /node_modules\/react-resizable-panels/,
+              minSize: 10_000,
+            },
+            {
+              name: "form-vendor",
+              test: /node_modules\/(react-hook-form|@hookform)/,
+              minSize: 10_000,
             },
             {
               name: "ui-vendor",

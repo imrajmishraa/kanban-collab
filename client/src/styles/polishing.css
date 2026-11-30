@@ -1,0 +1,141 @@
+/* -------------------------------------------------------------------------- */
+/* transitions-dev semantic tokens and polishing classes                      */
+/* Adapted from transitions-dev skill under DESIGN.md motion principles:       */
+/* - 300ms ceiling on primary work-surface animations                        */
+/* - Mandatory motion-reduce:transition-none                                 */
+/* - Depth expressed through hairlines and tints, never box-shadows           */
+/* -------------------------------------------------------------------------- */
+
+:root,
+:host {
+  /* Card resize */
+  --resize-dur: 250ms;
+  --resize-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Number pop-in & counters */
+  --digit-dur: 300ms;
+  --digit-distance: 6px;
+  --digit-stagger: 50ms;
+  --digit-blur: 1.5px;
+  --digit-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --digit-dir-x: 0;
+  --digit-dir-y: 1;
+
+  /* Notification badge */
+  --badge-slide-dur: 240ms;
+  --badge-pop-dur: 280ms;
+  --badge-pop-close-dur: 160ms;
+  --badge-fade-dur: 250ms;
+  --badge-fade-close-dur: 160ms;
+  --badge-blur: 2px;
+  --badge-offset-x: -6px;
+  --badge-offset-y: 10px;
+  --badge-slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --badge-pop-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --badge-close-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Text states swap */
+  --text-swap-dur: 180ms;
+  --text-swap-translate-y: 6px;
+  --text-swap-blur: 1.5px;
+  --text-swap-ease: ease-out;
+
+  /* Menu dropdown */
+  --dropdown-open-dur: 220ms;
+  --dropdown-close-dur: 140ms;
+  --dropdown-pre-scale: 0.98;
+  --dropdown-closing-scale: 0.99;
+  --dropdown-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Modal open / close */
+  --modal-open-dur: 240ms;
+  --modal-close-dur: 140ms;
+  --modal-scale: 0.97;
+  --modal-scale-close: 0.97;
+  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Panel reveal */
+  --panel-open-dur: 280ms;
+  --panel-close-dur: 240ms;
+  --panel-translate-y: 60px;
+  --panel-blur: 2px;
+  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Page side-by-side transition */
+  --page-slide-dur: 200ms;
+  --page-fade-dur: 200ms;
+  --page-slide-distance: 8px;
+  --page-blur: 2px;
+  --page-slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --page-fade-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Icon swap */
+  --icon-swap-dur: 180ms;
+  --icon-swap-blur: 1.5px;
+  --icon-swap-start-scale: 0.4;
+  --icon-swap-ease: ease-in-out;
+
+  /* Success checkmark */
+  --check-opacity-dur: 280ms;
+  --check-rotate-dur: 280ms;
+  --check-rotate-from: 45deg;
+  --check-bob-dur: 240ms;
+  --check-y-amount: 20px;
+  --check-blur-dur: 250ms;
+  --check-path-dur: 280ms;
+  --check-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Avatar group hover */
+  --avatar-lift: -3px;
+  --avatar-dur: 240ms;
+  --avatar-scale: 1.04;
+  --avatar-ease-in: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Error state shake */
+  --shake-distance: 5px;
+  --shake-overshoot: 3px;
+  --shake-dur-a: 70ms;
+  --shake-dur-b: 50ms;
+  --shake-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Polishing utilities */
+.motion-card-resize {
+  transition:
+    width var(--resize-dur) var(--resize-ease),
+    height var(--resize-dur) var(--resize-ease);
+}
+
+.motion-dropdown-enter {
+  transition:
+    opacity var(--dropdown-open-dur) var(--dropdown-ease),
+    transform var(--dropdown-open-dur) var(--dropdown-ease);
+}
+
+.motion-modal-enter {
+  transition:
+    opacity var(--modal-open-dur) var(--modal-ease),
+    transform var(--modal-open-dur) var(--modal-ease);
+}
+
+.motion-panel-reveal {
+  transition:
+    opacity var(--panel-open-dur) var(--panel-ease),
+    transform var(--panel-open-dur) var(--panel-ease);
+}
+
+.motion-icon-swap {
+  transition:
+    opacity var(--icon-swap-dur) var(--icon-swap-ease),
+    transform var(--icon-swap-dur) var(--icon-swap-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-card-resize,
+  .motion-dropdown-enter,
+  .motion-modal-enter,
+  .motion-panel-reveal,
+  .motion-icon-swap {
+    transition: none !important;
+  }
+}

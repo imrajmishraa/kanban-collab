@@ -25,6 +25,12 @@
       "skillPath": "skills/canvas-design/SKILL.md",
       "computedHash": "3fa7ea60170023ad8268bf9fd734ea75dd404279a2ef8ddf5abaa1102ad8e5f4"
     },
+    "chunking-strategy": {
+      "source": "giuseppe-trisciuoglio/developer-kit",
+      "sourceType": "github",
+      "skillPath": "plugins/developer-kit-ai/skills/chunking-strategy/SKILL.md",
+      "computedHash": "39558dedfa82b30eec7409f2eb816dbf2c02941e1e90a73ed95859cc6cbe95d5"
+    },
     "cro": {
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github",
@@ -78,6 +84,12 @@
       "sourceType": "github",
       "skillPath": "SKILL.md",
       "computedHash": "3905bed11f87fd7e19a6a6e6f29d0ab87492a5622aace184bd2c6a4b73043cbb"
+    },
+    "reactprinciples-folder-structure": {
+      "source": "sindev08/react-principles-skills",
+      "sourceType": "github",
+      "skillPath": "skills/reactprinciples-folder-structure/SKILL.md",
+      "computedHash": "de9f037494df2aae40835be4031a28fbfdb75154f969bcfd76bda107fa16fed6"
     },
     "reverse-engineer-anything": {
       "source": "morluto/rea",
