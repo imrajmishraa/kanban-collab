@@ -183,7 +183,7 @@ export function WorkspacePage() {
         setMenuOpen(false);
         run();
       }}
-      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[11.5px] text-(--text-soft) transition-colors duration-150 hover:bg-(--bg-hover) hover:text-(--text-primary)"
+      className="menu-polish-item gap-2 text-[11.5px] motion-reduce:transition-none"
     >
       <HugeiconsIcon icon={icon} size={13} strokeWidth={1.6} />
       {label}
@@ -192,9 +192,10 @@ export function WorkspacePage() {
 
   return (
     <BoardShell>
-      {workspaceId && (
-        <WorkspaceDeletionNotice workspaceId={workspaceId} className="mb-6" />
-      )}
+      <div className="t-page-enter">
+        {workspaceId && (
+          <WorkspaceDeletionNotice workspaceId={workspaceId} className="mb-6" />
+        )}
 
       <header className="flex flex-col gap-4 border-b border-(--hairline) pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
@@ -233,7 +234,7 @@ export function WorkspacePage() {
           <button
             type="button"
             onClick={() => setDialog("member")}
-            className="flex h-9 cursor-pointer items-center gap-1.5 rounded-none rounded-tl-lg rounded-br-lg border border-(--hairline-strong) px-4 text-[12px] text-(--text-primary) transition-colors duration-200 hover:border-(--hairline-strong) hover:bg-(--tint-4) hover:text-(--text-primary)"
+            className="btn-polish btn-polish-secondary h-9 gap-1.5 rounded-none rounded-tl-lg rounded-br-lg border-(--hairline-strong) px-4 text-[12px] text-(--text-primary) hover:bg-(--tint-4) motion-reduce:transition-none"
           >
             <HugeiconsIcon icon={UserGroupIcon} size={13} strokeWidth={1.8} />
             Add member
@@ -242,7 +243,7 @@ export function WorkspacePage() {
           <button
             type="button"
             onClick={() => setDialog("board")}
-            className="flex h-9 cursor-pointer items-center gap-1.5 rounded-none rounded-tr-lg rounded-bl-lg bg-(--solid-bg) px-4 text-[12px] font-semibold text-(--solid-text) transition-colors duration-200 hover:bg-(--solid-bg-hover)"
+            className="btn-polish btn-polish-primary h-9 gap-1.5 rounded-none rounded-tr-lg rounded-bl-lg bg-(--solid-bg) px-4 text-[12px] font-semibold text-(--solid-text) hover:bg-(--solid-bg-hover) motion-reduce:transition-none"
           >
             <HugeiconsIcon icon={Add01Icon} size={13} strokeWidth={2} />
             Add board
@@ -257,10 +258,10 @@ export function WorkspacePage() {
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               className={[
-                "flex size-9 cursor-pointer items-center justify-center rounded-none rounded-tl-lg rounded-br-lg border transition-colors duration-200",
+                "btn-polish btn-polish-secondary size-9 rounded-none rounded-tl-lg rounded-br-lg border-(--hairline-strong) motion-reduce:transition-none",
                 menuOpen
-                  ? "border-(--hairline-strong) bg-(--tint-6) text-(--text-primary)"
-                  : "border-(--hairline-strong) text-(--text-secondary) hover:border-(--hairline-strong) hover:bg-(--tint-4) hover:text-(--text-primary)",
+                  ? "bg-(--tint-6) text-(--text-primary)"
+                  : "text-(--text-secondary) hover:bg-(--tint-4) hover:text-(--text-primary)",
               ].join(" ")}
             >
               <HugeiconsIcon
@@ -274,7 +275,7 @@ export function WorkspacePage() {
               <div
                 role="menu"
                 aria-label="Workspace actions"
-                className="absolute right-0 top-full z-30 mt-1 w-48 rounded-lg border border-(--hairline) bg-(--bg-root) p-1"
+                className="menu-polish absolute right-0 top-full z-30 mt-1 w-48"
               >
                 {menuItem("Edit workspace", Edit02Icon, () =>
                   setDialog("rename"),
@@ -346,11 +347,12 @@ export function WorkspacePage() {
           type="button"
           onClick={fetchNextPage}
           disabled={isFetchingNextPage}
-          className="mx-auto mt-6 flex h-9 items-center gap-2 rounded-none rounded-tl-lg rounded-br-lg border border-(--hairline-strong) px-4 text-[12px] text-(--text-primary) transition-colors duration-200 hover:border-(--hairline-strong) hover:bg-(--tint-4) hover:text-(--text-primary) disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-polish btn-polish-secondary mx-auto mt-6 h-9 gap-2 rounded-none rounded-tl-lg rounded-br-lg border-(--hairline-strong) px-4 text-[12px] text-(--text-primary) hover:bg-(--tint-4) motion-reduce:transition-none"
         >
           {isFetchingNextPage ? "Loading…" : "Load more boards"}
         </button>
       )}
+      </div>
 
       {dialog === "board" && (
         <CreateBoardDialog

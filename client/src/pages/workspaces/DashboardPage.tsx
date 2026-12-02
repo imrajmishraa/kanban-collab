@@ -4,18 +4,20 @@ import { DashboardHeader } from "@/features/dashboard";
 import { DashboardOverview } from "@/features/dashboard";
 import { WorkspaceSection } from "@/features/dashboard";
 import { DashboardSkeleton } from "@/features/dashboard";
-
 import { useDashboard } from "@/features/dashboard";
 
+export interface DashboardPageProps {
+  className?: string;
+}
+
 /**
- * Overview.
+ * Overview (`DashboardPage`).
  *
- * Not scoped to a single workspace: it summarises every workspace the user
- * belongs to plus the latest activity. Boards live behind the navbar's board
- * switcher, which is why neither the recent-boards list nor an embedded board
- * appears here.
+ * Not scoped to a single workspace: summarises every workspace the user
+ * belongs to plus the latest activity. Uses transitions from
+ * `client/transitions/` (`page-side-by-side`, `number-pop-in`, `menu-dropdown`).
  */
-export default function DashboardPage() {
+export default function DashboardPage({ className }: DashboardPageProps = {}) {
   const {
     data: dashboard,
     isLoading,
@@ -25,8 +27,15 @@ export default function DashboardPage() {
   } = useDashboard();
 
   return (
-    <div className="min-h-screen bg-(--bg-root) text-(--text-primary)">
-      <div className="mx-auto w-full max-w-7xl px-5 py-6 sm:px-6 lg:px-8">
+    <div
+      className={[
+        "min-h-full bg-(--bg-root) text-(--text-primary)",
+        className ?? "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <div className="t-page-enter mx-auto w-full max-w-7xl px-5 py-6 sm:px-6 lg:px-8">
         <DashboardHeader />
 
         {isLoading && <DashboardSkeleton />}
@@ -39,7 +48,7 @@ export default function DashboardPage() {
         )}
 
         {!isLoading && !isError && dashboard && (
-          <>
+          <div className="t-page-enter">
             <DashboardOverview
               workspaceCount={dashboard.stats.workspaceCount}
               boardCount={dashboard.stats.boardCount}
@@ -54,13 +63,12 @@ export default function DashboardPage() {
 
               <aside
                 aria-label="Recent activity"
-                className="xl:sticky xl:top-20 xl:self-start"
+                className="xl:sticky xl:top-6 xl:self-start"
               >
-                {/* The feed owns its own paging and refresh now. */}
                 <ActivitySection />
               </aside>
             </div>
-          </>
+          </div>
         )}
       </div>
     </div>

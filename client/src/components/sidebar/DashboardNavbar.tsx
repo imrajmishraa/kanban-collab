@@ -10,6 +10,7 @@ import { NavbarSearchIcon, NotificationsButton } from "@/features/dashboard";
 import { NotificationsPanel } from "@/features/dashboard";
 import { Tooltip } from "@/components/Tooltips/ToolTip";
 import {
+  DockIcon,
   PanelBottomIcon,
   PanelLeftIcon,
   PanelRightIcon,
@@ -184,7 +185,7 @@ export default function DashboardNavbar({
            * draw and nothing to misalign by a pixel. The blur joins in once
            * content is actually passing underneath.
            */
-          "bg-gradient-to-t from-(--bg-root)/90 via-(--bg-root)/55 to-transparent",
+          "bg-linear-to-t from-(--bg-root)/90 via-(--bg-root)/55 to-transparent",
           scrolled ? "backdrop-blur-md" : "",
         ].join(" ")}
       >
@@ -316,9 +317,9 @@ export default function DashboardNavbar({
             />
           </div>
 
-          {/* Terminal / Console toggle button */}
+          {/* Console toggle button */}
           <Tooltip
-            label="Terminal / Console"
+            label="Console"
             highlight={isMac ? "⌘`" : "Ctrl `"}
             side="bottom"
             shape="solid"
@@ -337,7 +338,7 @@ export default function DashboardNavbar({
               ].join(" ")}
             >
               <HugeiconsIcon
-                icon={PanelBottomIcon}
+                icon={terminalOpen ? PanelBottomIcon : DockIcon}
                 size={18}
                 strokeWidth={1.6}
               />

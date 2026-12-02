@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Alert02Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 
-interface DashboardErrorProps {
+export interface DashboardErrorProps {
   onRetry: () => void;
   isRetrying?: boolean;
 }
@@ -13,7 +13,7 @@ const DashboardError = ({
   return (
     <section
       role="alert"
-      className="flex min-h-[40vh] items-center justify-center px-4"
+      className="t-page-enter flex min-h-[40vh] items-center justify-center px-4"
     >
       <div className="w-full max-w-sm rounded-xl border border-(--hairline) bg-(--tint-3) px-6 py-8 text-center">
         <div className="mx-auto flex size-10 items-center justify-center rounded-md border border-(--hairline)">
@@ -38,19 +38,18 @@ const DashboardError = ({
           </p>
         </div>
 
-        {/* The outline partner to the header's solid primary: mirrored corners. */}
         <button
           type="button"
           onClick={onRetry}
           disabled={isRetrying}
           className="
-            group/retry mx-auto mt-6 flex h-9 cursor-pointer items-center gap-2
+            btn-polish btn-polish-secondary
+            group/retry mx-auto mt-6 h-9 gap-2
             rounded-none rounded-tl-lg rounded-br-lg
-            border border-(--hairline-strong) px-4
+            border-(--hairline-strong) px-4
             text-[12px] text-(--text-primary)
-            transition-colors duration-200
-            hover:border-(--hairline-strong) hover:bg-(--tint-4) hover:text-(--text-primary)
-            disabled:cursor-not-allowed disabled:opacity-50
+            hover:bg-(--tint-4)
+            motion-reduce:transition-none
           "
         >
           <HugeiconsIcon
@@ -59,9 +58,9 @@ const DashboardError = ({
             strokeWidth={1.6}
             className={[
               "shrink-0 text-(--text-muted)",
-              "transition-colors duration-200",
+              "transition-colors duration-200 motion-reduce:transition-none",
               !isRetrying && "group-hover/retry:text-(--accent)",
-              isRetrying && "animate-spin",
+              isRetrying && "animate-spin motion-reduce:animate-none",
             ]
               .filter(Boolean)
               .join(" ")}

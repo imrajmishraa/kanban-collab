@@ -3,14 +3,21 @@ import { Add01Icon } from "@hugeicons/core-free-icons";
 
 import { useNewWorkspaceDialog } from "@/components/dashboard/workspace/create/newWorkspaceDialog.context";
 
-export default function DashboardHeader() {
+export interface DashboardHeaderProps {
+  title?: string;
+  subtitle?: string;
+}
+
+export default function DashboardHeader({
+  title = "Welcome back",
+}: DashboardHeaderProps = {}) {
   const { open: openNewWorkspace } = useNewWorkspaceDialog();
 
   return (
     <header className="flex flex-col gap-6 border-b border-(--hairline) pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 className="font-display mt-3 text-[22px] font-semibold tracking-tight text-(--text-primary) sm:text-[26px]">
-          Welcome back
+          {title}
         </h1>
 
         <p className="mt-2 max-w-xl text-[12.5px] leading-5 text-(--text-secondary)">
@@ -19,17 +26,17 @@ export default function DashboardHeader() {
         </p>
       </div>
 
-      {/* Solid, one per screen, asymmetric corners: the ChaiUI primary. */}
+      {/* Solid primary action with button-states polish */}
       <button
         type="button"
         onClick={openNewWorkspace}
         className="
-          group/new inline-flex w-fit cursor-pointer items-center gap-2
-          rounded-none rounded-tr-lg rounded-bl-lg
+          btn-polish btn-polish-primary
+          w-fit gap-2 rounded-none rounded-tr-lg rounded-bl-lg
           bg-(--solid-bg) px-4 py-2
           text-[12px] font-semibold text-(--solid-text)
-          transition-colors duration-200
           hover:bg-(--solid-bg-hover)
+          motion-reduce:transition-none
         "
       >
         <HugeiconsIcon
@@ -38,7 +45,6 @@ export default function DashboardHeader() {
           strokeWidth={2}
           className="shrink-0"
         />
-
         <span>New workspace</span>
       </button>
     </header>

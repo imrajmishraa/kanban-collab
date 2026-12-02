@@ -120,7 +120,7 @@ export default function WorkspaceSection({
           <button
             type="button"
             onClick={requestSwitcher}
-            className="flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-(--hairline) bg-(--tint-3) px-2 text-(--text-muted) transition-colors duration-200 hover:border-(--hairline-strong) hover:bg-(--bg-hover) hover:text-(--text-soft)"
+            className="btn-polish btn-polish-secondary h-7 gap-1.5 rounded-md bg-(--tint-3) px-2 text-(--text-muted) hover:bg-(--bg-hover) hover:text-(--text-soft) motion-reduce:transition-none"
           >
             <HugeiconsIcon
               icon={Search01Icon}
@@ -136,7 +136,7 @@ export default function WorkspaceSection({
             <button
               type="button"
               onClick={() => setExpanded((previous) => !previous)}
-              className="group/all flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-(--text-muted) transition-colors duration-200 hover:bg-(--bg-hover) hover:text-(--text-primary)"
+              className="btn-polish btn-polish-ghost group/all gap-1 rounded-md px-1.5 py-0.5 text-[11px] motion-reduce:transition-none"
             >
               {expanded ? "Show less" : "View all"}
               <HugeiconsIcon
@@ -144,7 +144,7 @@ export default function WorkspaceSection({
                 size={11}
                 strokeWidth={2}
                 className={[
-                  "shrink-0 transition-transform duration-200",
+                  "shrink-0 transition-transform duration-200 motion-reduce:transition-none",
                   expanded ? "rotate-180" : "group-hover/all:translate-x-0.5",
                 ].join(" ")}
               />

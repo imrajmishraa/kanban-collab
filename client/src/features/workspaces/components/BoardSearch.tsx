@@ -17,13 +17,13 @@ export function BoardSearch() {
     <button
       type="button"
       onClick={() => openSearch("boards")}
-      className="group/search flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border border-(--hairline) bg-(--tint-3) px-2.5 text-left transition-colors duration-200 hover:border-(--hairline-strong) hover:bg-(--bg-hover) sm:w-56"
+      className="btn-polish btn-polish-secondary group/search h-8 w-full justify-start gap-2 rounded-md bg-(--tint-3) px-2.5 text-left motion-reduce:transition-none sm:w-56"
     >
       <HugeiconsIcon
         icon={Search01Icon}
         size={13}
         strokeWidth={1.6}
-        className="shrink-0 text-(--text-subtle) transition-colors duration-200 group-hover/search:text-(--text-secondary)"
+        className="shrink-0 text-(--text-subtle) transition-colors duration-200 motion-reduce:transition-none group-hover/search:text-(--text-secondary)"
       />
 
       <span className="min-w-0 flex-1 truncate text-[12px] tracking-tight text-(--text-muted)">

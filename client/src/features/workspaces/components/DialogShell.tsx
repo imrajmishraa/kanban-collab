@@ -59,7 +59,7 @@ export function DialogShell({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent text-(--text-muted) transition-colors duration-200 hover:border-(--hairline) hover:bg-(--bg-hover) hover:text-(--text-primary)"
+            className="btn-polish btn-polish-ghost size-7 shrink-0 rounded-lg motion-reduce:transition-none"
           >
             <HugeiconsIcon icon={Cancel01Icon} size={14} strokeWidth={1.8} />
           </button>

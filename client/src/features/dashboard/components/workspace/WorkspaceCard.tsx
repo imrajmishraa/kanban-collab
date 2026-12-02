@@ -90,7 +90,7 @@ export function WorkspaceCard({
         setMenuOpen(false);
         run();
       }}
-      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[11.5px] text-(--text-soft) transition-colors duration-150 hover:bg-(--bg-hover) hover:text-(--text-primary)"
+      className="menu-polish-item gap-2 text-[11.5px] motion-reduce:transition-none"
     >
       <HugeiconsIcon icon={icon} size={13} strokeWidth={1.6} />
       {label}
@@ -106,7 +106,7 @@ export function WorkspaceCard({
         className="
           flex w-full cursor-pointer flex-col rounded-xl border
           bg-(--bg-root)/60 px-4 py-3.5 pr-11 text-left
-          transition-colors duration-300 ease-out
+          transition-colors duration-200 ease-out motion-reduce:transition-none
           hover:border-(--hairline-strong) hover:bg-(--tint-3)
         "
       >
@@ -164,7 +164,7 @@ export function WorkspaceCard({
           icon={ArrowUpRight01Icon}
           size={14}
           strokeWidth={1.8}
-          className="shrink-0 text-(--text-subtle) transition-opacity duration-200 group-hover/ws:opacity-0"
+          className="shrink-0 text-(--text-subtle) transition-opacity duration-200 motion-reduce:transition-none group-hover/ws:opacity-0"
         />
 
         <button
@@ -177,11 +177,11 @@ export function WorkspaceCard({
             setMenuOpen((previous) => !previous);
           }}
           className={[
-            "absolute right-0 top-0 flex size-6 cursor-pointer items-center justify-center rounded-md transition-all duration-200",
-            "opacity-0 focus-visible:opacity-100 group-hover/ws:opacity-100",
+            "btn-polish btn-polish-ghost absolute right-0 top-0 size-6 rounded-md transition-all duration-200 motion-reduce:transition-none",
+            "opacity-0 focus-visible:opacity-100 group-focus-within/ws:opacity-100 group-hover/ws:opacity-100",
             menuOpen
               ? "bg-(--tint-10) text-(--text-primary) opacity-100"
-              : "text-(--text-muted) hover:bg-(--tint-8) hover:text-(--text-primary)",
+              : "hover:bg-(--tint-8)",
           ].join(" ")}
         >
           <HugeiconsIcon
@@ -195,7 +195,7 @@ export function WorkspaceCard({
           <div
             role="menu"
             aria-label="Workspace actions"
-            className="absolute right-0 top-full z-20 mt-1 w-44 rounded-lg border border-(--hairline) bg-(--bg-root) p-1"
+            className="menu-polish absolute right-0 top-full z-20 mt-1 w-44"
           >
             {item("Open workspace", ArrowUpRight01Icon, onClick)}
             {onRename && item("Edit workspace", Edit02Icon, onRename)}

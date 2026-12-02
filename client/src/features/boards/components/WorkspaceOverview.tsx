@@ -6,6 +6,7 @@ import {
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 
+import AnimatedNumber from "@/components/feedback/AnimatedNumber";
 import { ui } from "@/features/boards";
 
 interface WorkspaceOverviewProps {
@@ -20,8 +21,6 @@ interface WorkspaceOverviewProps {
    */
   isPartial?: boolean;
 }
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function WorkspaceOverview({
   boardCount,
@@ -69,12 +68,12 @@ export default function WorkspaceOverview({
                 icon={icon}
                 size={14}
                 strokeWidth={1.6}
-                className="shrink-0 text-(--text-subtle) transition-colors duration-200 group-hover:text-(--accent)"
+                className="shrink-0 text-(--text-subtle) transition-colors duration-200 motion-reduce:transition-none group-hover:text-(--accent)"
               />
             </div>
 
-            <p className="mt-3 text-[26px] font-semibold leading-none tracking-tight tabular-nums text-(--text-primary)">
-              {pad(value)}
+            <p className="mt-3 text-[26px] font-semibold leading-none tracking-tight text-(--text-primary)">
+              <AnimatedNumber value={value} />
               {partial && <span className="text-(--text-muted)">+</span>}
             </p>
           </div>

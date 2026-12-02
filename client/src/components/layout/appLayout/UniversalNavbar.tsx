@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { /*useLocation,*/ useNavigate } from "react-router-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Add01Icon,
-  ArrowLeft01Icon,
-  ArrowRight01Icon,
   Cancel01Icon,
+  DockIcon,
   DocumentCodeIcon,
   PanelBottomIcon,
   PanelLeftIcon,
@@ -21,7 +20,7 @@ import {
 } from "@/features/dashboard";
 import { scheduleEnd, startPreview } from "@/layouts/railPreview";
 import { cn } from "@/lib/cn";
-import { useActiveWorkspace } from "@/stores/activeWorkspace";
+// import { useActiveWorkspace } from "@/stores/activeWorkspace";
 import { useAppConfig } from "@/stores/appConfig";
 import { useSidecarStore } from "@/stores/sidecarStore";
 import { useTerminalStore } from "@/stores/terminalStore";
@@ -37,7 +36,7 @@ const isMac =
 
 export default function UniversalNavbar() {
   const bellRef = useRef<HTMLDivElement>(null);
-  const location = useLocation();
+  // const location = useLocation();
   const navigate = useNavigate();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -56,7 +55,6 @@ export default function UniversalNavbar() {
   const terminalOpen = useTerminalStore((s) => s.open);
   const toggleTerminal = useTerminalStore((s) => s.toggle);
 
-  const { activeWorkspaceName } = useActiveWorkspace();
   const { data: notificationsData } = useNotifications();
 
   const tabs = useSidecarStore((s) => s.tabs);
@@ -67,21 +65,6 @@ export default function UniversalNavbar() {
   const setActiveSection = useSidecarStore((s) => s.setActiveSection);
 
   if (fullWidth) return null;
-
-  const onOverview = location.pathname === "/workspaces";
-  const onWorkspaceRoute = location.pathname.startsWith("/workspaces/");
-
-  const routeTitle = onOverview
-    ? "Projects Overview"
-    : onWorkspaceRoute
-      ? (activeWorkspaceName ?? "Workspace")
-      : location.pathname.startsWith("/boards")
-        ? "Boards"
-        : location.pathname.startsWith("/members")
-          ? "Members"
-          : location.pathname.startsWith("/notes")
-            ? "Notes"
-            : "Workspace";
 
   const handleSidebarToggle = (event: React.MouseEvent) => {
     event.stopPropagation();
@@ -114,9 +97,7 @@ export default function UniversalNavbar() {
       {/* Left: Rail toggle, History arrows, Search & Breadcrumb */}
       <div className="flex min-w-0 items-center gap-1">
         <Tooltip
-          label={
-            sidebarMode === "expanded" ? "Collapse sidebar" : "Expand sidebar"
-          }
+          label={sidebarMode === "expanded" ? "Collapse" : "Expand"}
           highlight={isMac ? "⌘B" : "Ctrl B"}
           side="bottom"
           shape="solid"
@@ -127,9 +108,7 @@ export default function UniversalNavbar() {
             onClick={handleSidebarToggle}
             onMouseEnter={sidebarMode === "hidden" ? startPreview : undefined}
             onMouseLeave={sidebarMode === "hidden" ? scheduleEnd : undefined}
-            aria-label={
-              sidebarMode === "expanded" ? "Collapse sidebar" : "Expand sidebar"
-            }
+            aria-label={sidebarMode === "expanded" ? "Collapse" : "Expand"}
             data-rail-trigger
             className="btn-polish btn-polish-ghost size-7 rounded-lg motion-reduce:transition-none"
           >
@@ -137,40 +116,7 @@ export default function UniversalNavbar() {
           </button>
         </Tooltip>
 
-        <div className="hidden items-center gap-0.5 sm:flex">
-          <Tooltip label="Back" side="bottom" shape="solid" size="md">
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              aria-label="Go back"
-              className="btn-polish btn-polish-ghost size-7 rounded-lg motion-reduce:transition-none"
-            >
-              <HugeiconsIcon
-                icon={ArrowLeft01Icon}
-                size={15}
-                strokeWidth={1.7}
-              />
-            </button>
-          </Tooltip>
-
-          <Tooltip label="Forward" side="bottom" shape="solid" size="md">
-            <button
-              type="button"
-              onClick={() => navigate(1)}
-              aria-label="Go forward"
-              className="btn-polish btn-polish-ghost size-7 rounded-lg motion-reduce:transition-none"
-            >
-              <HugeiconsIcon
-                icon={ArrowRight01Icon}
-                size={15}
-                strokeWidth={1.7}
-              />
-            </button>
-          </Tooltip>
-        </div>
-
         <NavbarSearchIcon />
-
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
@@ -185,7 +131,7 @@ export default function UniversalNavbar() {
           </button>
           <span className="text-(--text-muted)/60">/</span>
           <span className="truncate font-medium text-(--text-primary)">
-            {routeTitle}
+            {/* {routeTitle} */}
           </span>
         </nav>
       </div>
@@ -294,7 +240,11 @@ export default function UniversalNavbar() {
               terminalOpen && "bg-(--bg-active) text-(--text-primary)",
             )}
           >
-            <HugeiconsIcon icon={PanelBottomIcon} size={16} strokeWidth={1.6} />
+            <HugeiconsIcon
+              icon={terminalOpen ? PanelBottomIcon : DockIcon}
+              size={16}
+              strokeWidth={1.6}
+            />
           </button>
         </Tooltip>
 

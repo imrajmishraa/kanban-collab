@@ -118,14 +118,16 @@ export default function ActivitySection() {
           onClick={() => void refetch()}
           disabled={isFetching}
           aria-label="Refresh activity"
-          className="flex size-6 cursor-pointer items-center justify-center rounded-md text-(--text-muted) transition-colors duration-200 hover:bg-(--bg-hover) hover:text-(--text-primary) disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-polish btn-polish-ghost size-6 rounded-md motion-reduce:transition-none"
         >
           <HugeiconsIcon
             icon={RefreshIcon}
             size={12}
             strokeWidth={1.8}
             className={
-              isFetching && !isFetchingNextPage ? "animate-spin" : undefined
+              isFetching && !isFetchingNextPage
+                ? "animate-spin motion-reduce:animate-none"
+                : undefined
             }
           />
         </button>
@@ -150,7 +152,7 @@ export default function ActivitySection() {
                 <button
                   type="button"
                   onClick={() => navigate(`/boards/${item.boardId}`)}
-                  className="flex w-full cursor-pointer gap-3 px-4 py-3.5 text-left transition-colors duration-200 hover:bg-(--tint-4)"
+                  className="flex w-full cursor-pointer gap-3 px-4 py-3.5 text-left transition-colors duration-200 motion-reduce:transition-none hover:bg-(--tint-4)"
                 >
                   <span className="mt-0.5 shrink-0">
                     <Avatar
