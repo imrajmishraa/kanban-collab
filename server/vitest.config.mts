@@ -14,54 +14,56 @@ const dir = (path: string) => fileURLToPath(new URL(path, import.meta.url));
  * `fileParallelism: false` plus `maxWorkers: 1`.
  */
 export default defineConfig({
+  /*
+   * Two projects, because the two suites need different isolation.
+   *
+   * `tests/unit` shares one module registry per worker: that is what takes the
+   * suite from ~43s to ~12s, and it is why every suite there follows the
+   * reset-and-import-inside-`beforeEach` rule documented below.
+   *
+   * `tests/integration` does not: it imports the real app, sets `process.env`
+   * before the module graph loads, and mocks a dependency the unit suite also
+   * mocks. Under a shared registry one file's partial `vi.mock` replaces the
+   * module for every file that runs after it in the same worker, and an env stub
+   * leaks the same way. The comment below already says what to do in that case —
+   * "run it with `isolate: true`" — so this is that, scoped to the suite that
+   * needs it rather than paid by all of them.
+   */
   test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          include: [
+            "tests/unit/**/*.{test,spec}.ts",
+            "src/**/*.{test,spec}.ts",
+            "src/**/__tests__/**/*.ts",
+          ],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "integration",
+          include: ["tests/integration/**/*.{test,spec}.ts"],
+          isolate: true,
+          fileParallelism: false,
+          maxWorkers: 1,
+        },
+      },
+    ],
+
+    /* Shared by both projects. */
     globals: true,
     environment: "node",
     isolate: false,
-    include: [
-      "tests/**/*.{test,spec}.ts",
-      "src/**/*.{test,spec}.ts",
-      "src/**/__tests__/**/*.ts",
-    ],
     exclude: ["**/node_modules/**", "**/dist/**", "**/coverage/**"],
-
-    /* The websocket suites open real sockets and share the document registry,
-       so test files must not run concurrently. */
     pool: "forks",
-    /*
-     * Workers are reused across files (`isolate: false` above), which is what
-     * takes this suite from ~43s to ~12s: isolation pays about 2s of worker
-     * startup per file, and there are thirty-odd of them.
-     *
-     * The cost is the module registry. Every test file in a worker shares one,
-     * so a module an earlier file already imported keeps its **real**
-     * dependencies and this file's `vi.mock` factory is never applied — the
-     * suite then asserts against the real singleton and fails with "expected
-     * vi.fn() to have been called", in whatever order the files happened to run.
-     *
-     * The rule that follows, and the reason it is written here rather than in a
-     * commit message: **a suite that uses `vi.mock` must reset the registry and
-     * import the module under test inside `beforeEach`**, so the mock applies for
-     * this file and not for whoever loaded the module first. The template is
-     * `tests/unit/boards/boardCache.test.ts`:
-     *
-     *     beforeEach(async () => {
-     *       vi.clearAllMocks();
-     *       vi.resetModules();
-     *       subject = await import(".../theModule.js");
-     *     });
-     *
-     * Get that wrong and the failure is order-dependent, so it can pass on your
-     * machine and fail in CI — or pass for a while and then stop. If a suite
-     * cannot follow the rule, run it with `isolate: true` rather than leaving a
-     * mock that only sometimes applies.
-     */
     fileParallelism: true,
     maxWorkers: 4,
-
     testTimeout: 20_000,
     hookTimeout: 20_000,
-
     coverage: {
       provider: "v8",
       reporter: ["text-summary", "lcov"],

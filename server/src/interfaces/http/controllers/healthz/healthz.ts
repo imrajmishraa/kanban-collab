@@ -8,6 +8,7 @@ import {
   probeMongo,
   probeRedis,
 } from "../../../../infrastructure/health/dependencyChecks";
+import { buildReadinessBody } from "../../../../infrastructure/health/readinessBody";
 import { httpLogger } from "../../../../infrastructure/logging/childLogger";
 import { ENV } from "../../../../config/env";
 
@@ -81,20 +82,11 @@ export const readyz = asyncHandler(async (_req, res) => {
     },
   };
 
-  const allUp = Object.values(checks).every((c) => c.status === "up");
-  const statusCode = allUp ? 200 : 503;
+  const body = buildReadinessBody(checks, { env: ENV.NODE_ENV });
 
-  if (!allUp) {
+  if (body.statusCode !== 200) {
     httpLogger.warn({ checks }, "Readiness probe failed.");
   }
 
-  return res.status(statusCode).json(
-    new ApiResponse(statusCode, allUp ? "Ready." : "Not ready.", {
-      status: allUp ? "UP" : "DOWN",
-      timestamp: new Date().toISOString(),
-      uptimeSeconds: Math.floor(process.uptime()),
-      env: ENV.NODE_ENV,
-      checks,
-    }),
-  );
+  return res.status(body.statusCode).json(body);
 });
